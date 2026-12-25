@@ -12,6 +12,9 @@ import {
   Search,
   Star,
   SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
 } from 'lucide-react';
 
 export const AdminSlider: React.FC = () => {
@@ -30,6 +33,8 @@ export const AdminSlider: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [businessFilter, setBusinessFilter] = useState('all');
   const [isSaving, setIsSaving] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [previewImgErrors, setPreviewImgErrors] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(
     null
   );
@@ -125,13 +130,32 @@ export const AdminSlider: React.FC = () => {
     }
   };
 
-  const previewProduct =
-    (firstSlideId && productMap.get(firstSlideId)) || selectedProducts[0] || null;
+  const previewSlides = useMemo(() => {
+    const ordered = [...selectedProducts];
+    if (ordered.length === 0) return [];
+    if (firstSlideId) {
+      const idx = ordered.findIndex((p) => p.id === firstSlideId);
+      if (idx > 0) {
+        const [firstItem] = ordered.splice(idx, 1);
+        ordered.unshift(firstItem);
+      }
+    }
+    return ordered;
+  }, [selectedProducts, firstSlideId]);
+
+  useEffect(() => {
+    if (previewIndex >= previewSlides.length) {
+      setPreviewIndex(0);
+    }
+  }, [previewSlides.length, previewIndex]);
+
+  const previewProduct = previewSlides[previewIndex] || previewSlides[0] || null;
+  const previewIsAvailable = previewProduct?.availability !== 'Out of Stock';
 
   return (
     <AdminLayout
       title="Homepage Slider"
-      subtitle="Control which products from MetaPro Enterprises and Kumar PVC appear in the Featured Materials slider"
+      subtitle="Control which products from MetaPro Enterprises and Kumar PVC appear in the Featured Products slider"
       primaryAction={
         <button
           type="button"
@@ -182,7 +206,7 @@ export const AdminSlider: React.FC = () => {
                   Enable Slider
                 </span>
                 <span className="text-xs text-gray-500">
-                  Show Featured Materials on the homepage
+                  Show Featured Products on the homepage
                 </span>
               </div>
             </label>
@@ -226,35 +250,120 @@ export const AdminSlider: React.FC = () => {
           </div>
         </section>
 
-        {/* Live Preview of First Slide */}
+        {/* Interactive Multi-Slide Preview */}
         {enabled && previewProduct && (
           <section className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              First Slide Preview
-            </h2>
-            <div className="rounded-xl border border-gray-200 bg-gray-50 overflow-hidden grid grid-cols-1 sm:grid-cols-12">
-              <div className="sm:col-span-5 aspect-16/10 sm:aspect-auto sm:h-48 bg-gray-100">
-                <img
-                  src={resolveMaterialImage(previewProduct.image, previewProduct.category)}
-                  alt={previewProduct.name}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Featured Products Preview
+                </h2>
+                <p className="text-xs text-gray-400 mt-0.5 tabular-nums">
+                  Slide {previewIndex + 1} of {previewSlides.length}
+                  {previewIndex === 0 ? ' (Starts here)' : ''}
+                </p>
               </div>
-              <div className="sm:col-span-7 p-5 flex flex-col justify-center space-y-1.5">
-                <span className="text-xs text-gray-500">
+              {previewSlides.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewIndex(
+                        (prev) => (prev - 1 + previewSlides.length) % previewSlides.length
+                      )
+                    }
+                    aria-label="Preview previous slide"
+                    className="min-w-[36px] min-h-[36px] rounded-lg border border-gray-300 hover:border-[#08142C] text-gray-700 flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewIndex((prev) => (prev + 1) % previewSlides.length)
+                    }
+                    aria-label="Preview next slide"
+                    className="min-w-[36px] min-h-[36px] rounded-lg border border-gray-300 hover:border-[#08142C] text-gray-700 flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-[#E5DFD5] bg-[#FBF9F6] overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+              <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto sm:h-52 bg-[#F7F4EE]">
+                {(() => {
+                  const isPvc =
+                    previewProduct.name.toLowerCase().includes('pvc') ||
+                    previewProduct.category.toLowerCase().includes('pvc');
+                  const candidates = [
+                    ...(Array.isArray(previewProduct.images) ? previewProduct.images : []),
+                    previewProduct.image,
+                  ]
+                    .map((u) => (typeof u === 'string' ? u.trim() : ''))
+                    .filter((u) => u.length > 0)
+                    .filter((u) =>
+                      !isPvc
+                        ? true
+                        : !u.includes('material_fluted_wpc_panels') &&
+                          !u.includes('hero_showroom_interiors')
+                    );
+                  const previewImgSrc =
+                    candidates.length > 0
+                      ? resolveMaterialImage(candidates[0], previewProduct.category)
+                      : '';
+                  return !previewImgErrors[previewProduct.id] && previewImgSrc ? (
+                    <img
+                      key={previewProduct.id}
+                      src={previewImgSrc}
+                      alt={previewProduct.name}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setPreviewImgErrors((prev) => ({
+                          ...prev,
+                          [previewProduct.id]: true,
+                        }))
+                      }
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 p-4">
+                      <Layers className="w-7 h-7 mb-1.5" />
+                      <span className="text-xs text-center">Image unavailable</span>
+                    </div>
+                  );
+                })()}
+              </div>
+              <div className="sm:col-span-7 p-5 flex flex-col justify-center space-y-2">
+                <span className="text-xs text-gray-600 font-medium">
                   {previewProduct.businessName || 'MetaPro Enterprises'} ·{' '}
                   {previewProduct.category}
                 </span>
-                <h3 className="text-lg font-bold text-[#08142C]">
+                <h3 className="text-lg font-bold text-[#08142C] leading-snug">
                   {previewProduct.name}
                 </h3>
-                {previewProduct.price > 0 && (
-                  <p className="text-base font-bold text-gray-900 tabular-nums">
-                    ₹{previewProduct.price.toLocaleString('en-IN')}
-                    {previewProduct.unit ? ` / ${previewProduct.unit}` : ''}
+                {previewProduct.description && (
+                  <p className="text-xs text-gray-600 line-clamp-2 max-w-lg">
+                    {previewProduct.description}
                   </p>
                 )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
+                  {previewProduct.price > 0 && (
+                    <p className="text-base font-bold text-[#08142C] tabular-nums">
+                      ₹{previewProduct.price.toLocaleString('en-IN')}
+                      {previewProduct.unit ? ` / ${previewProduct.unit}` : ''}
+                    </p>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        previewIsAvailable ? 'bg-emerald-500' : 'bg-gray-400'
+                      }`}
+                    />
+                    {previewIsAvailable ? 'Available' : 'Out of Stock'}
+                  </span>
+                </div>
               </div>
             </div>
           </section>

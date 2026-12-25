@@ -78,14 +78,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu }) => {
         </div>
       )}
 
-      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-6">
+      <div className="site-container h-16 flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-6">
         {/* Mobile Menu Button + Brand Logo */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink-0">
           {onOpenMobileMenu && (
             <button
               type="button"
               onClick={onOpenMobileMenu}
-              className="lg:hidden min-w-[44px] min-h-[44px] -ml-1.5 flex items-center justify-center rounded-lg text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer"
+              className="lg:hidden min-w-[44px] min-h-[44px] -ml-1.5 flex items-center justify-center rounded-lg text-gray-800 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu }) => {
 
           <Link
             to="/"
-            className="inline-flex items-center hover:opacity-90 transition-opacity shrink-0"
+            className="inline-flex items-center hover:opacity-90 transition-opacity shrink-0 origin-left scale-[0.84] min-[375px]:scale-[0.94] sm:scale-100"
             aria-label="MetaPro Enterprises Home"
           >
             <MetaProLogo variant="full" theme="light" size="sm" />
@@ -125,16 +125,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu }) => {
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 lg:flex-1 lg:justify-end">
           <form
             onSubmit={handleSearchSubmit}
-            className="hidden md:flex items-center w-full max-w-[260px] lg:max-w-[280px] rounded-lg border border-gray-300 focus-within:border-[#08142C] bg-gray-50 focus-within:bg-white overflow-hidden transition-colors"
+            className="hidden md:flex items-center w-full max-w-[280px] lg:max-w-[380px] xl:max-w-[460px] rounded-lg border border-gray-300 focus-within:border-[#08142C] bg-gray-50 focus-within:bg-white overflow-hidden transition-colors"
             role="search"
           >
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search products..."
+              placeholder="Search products, PVC panels, WPC panels, hardware..."
               aria-label="Search products"
-              className="w-full pl-3 pr-2 py-2 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+              className="w-full pl-3.5 pr-2 py-2 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
             <button
               type="submit"
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenMobileMenu }) => {
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search panels, screws, ceilings..."
+              placeholder="Search products, PVC panels, WPC panels, hardware..."
               aria-label="Search products"
               className="w-full pl-3.5 pr-2 py-2.5 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />

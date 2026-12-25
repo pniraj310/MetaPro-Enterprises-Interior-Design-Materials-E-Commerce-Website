@@ -70,8 +70,8 @@ export const ProductDetails: React.FC = () => {
 
   if (isLoading && !product) {
     return (
-      <div className="w-full bg-[#F4F5F7] min-h-[70vh] py-6 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-[1280px] mx-auto space-y-6">
+      <div className="w-full bg-[#F4F5F7] min-h-[70vh] py-6">
+        <div className="site-container space-y-6">
           <div className="h-5 w-56 bg-gray-200 rounded animate-pulse" />
           <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-5 space-y-4">
@@ -177,7 +177,7 @@ export const ProductDetails: React.FC = () => {
 
   const relatedProducts = Array.from(
     new Set([...configuredRelated, ...sameCategoryProducts, ...sameBusinessFallback])
-  ).slice(0, 4);
+  ).slice(0, 5);
 
   const handlePrevImage = () => {
     setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
@@ -302,10 +302,10 @@ export const ProductDetails: React.FC = () => {
       />
 
       {/* 1. Breadcrumbs */}
-      <div className="border-b border-gray-200 bg-white py-3 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-gray-200 bg-white py-3">
         <nav
           aria-label="Breadcrumb"
-          className="max-w-[1280px] mx-auto flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 overflow-x-auto whitespace-nowrap"
+          className="site-container flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 overflow-x-auto whitespace-nowrap"
         >
           <Link to="/" className="hover:text-[#08142C] text-gray-600 shrink-0">
             Home
@@ -326,7 +326,7 @@ export const ProductDetails: React.FC = () => {
         </nav>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+      <div className="site-container py-5 sm:py-8 space-y-6">
         {/* Main Product Section */}
         <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
@@ -466,7 +466,7 @@ export const ProductDetails: React.FC = () => {
               {product.description && (
                 <div className="space-y-1.5">
                   <h2 className="text-sm font-semibold text-gray-900">Description</h2>
-                  <p className="text-[15px] text-gray-700 leading-relaxed">
+                  <p className="text-[15px] text-gray-700 leading-relaxed max-w-2xl">
                     {product.description}
                   </p>
                 </div>
@@ -683,7 +683,7 @@ export const ProductDetails: React.FC = () => {
                 View All
               </Link>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

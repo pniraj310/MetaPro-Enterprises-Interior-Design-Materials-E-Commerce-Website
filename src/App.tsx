@@ -23,6 +23,15 @@ import { AdminCategories } from './pages/admin/AdminCategories';
 import { AdminEnquiries } from './pages/admin/AdminEnquiries';
 import { AdminSlider } from './pages/admin/AdminSlider';
 import { AdminSettings } from './pages/admin/AdminSettings';
+import { AdminCustomers } from './pages/admin/AdminCustomers';
+import { AdminCustomerHistory } from './pages/admin/AdminCustomerHistory';
+import { AdminProjects } from './pages/admin/AdminProjects';
+import { AdminProjectDetail } from './pages/admin/AdminProjectDetail';
+import { AdminWorkLogs } from './pages/admin/AdminWorkLogs';
+import { AdminExpenses } from './pages/admin/AdminExpenses';
+import { AdminInvoices } from './pages/admin/AdminInvoices';
+import { AdminInvoiceDetail } from './pages/admin/AdminInvoiceDetail';
+import { AdminPaymentsLedger } from './pages/admin/AdminPaymentsLedger';
 
 // Fallback Page
 import { NotFound } from './pages/NotFound';
@@ -125,6 +134,87 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <AdminSettings />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/customers"
+                  element={
+                    <ProtectedRoute>
+                      <AdminCustomers />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/customers/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AdminCustomerHistory />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/projects"
+                  element={
+                    <ProtectedRoute>
+                      <AdminProjects />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/projects/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AdminProjectDetail />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/work-logs"
+                  element={
+                    <ProtectedRoute>
+                      <AdminWorkLogs />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/expenses"
+                  element={
+                    <ProtectedRoute>
+                      <AdminExpenses />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/invoices"
+                  element={
+                    <ProtectedRoute>
+                      <AdminInvoices />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/invoices/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AdminInvoiceDetail />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/payments"
+                  element={
+                    <ProtectedRoute>
+                      <AdminPaymentsLedger />
                     </ProtectedRoute>
                   }
                 />

@@ -68,7 +68,7 @@ export const UserLayout: React.FC = () => {
     location.pathname === '/enquiry';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F5F7] text-gray-900 antialiased font-sans pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F4F5F7] text-gray-900 antialiased font-sans pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <Navbar onOpenMobileMenu={() => setIsMobileDrawerOpen(true)} />
 
       <main className="flex-1 w-full">
@@ -82,7 +82,7 @@ export const UserLayout: React.FC = () => {
       {/* Simple Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 h-16 px-2 grid grid-cols-4 items-center shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 min-h-16 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] px-2 grid grid-cols-4 items-center shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
       >
         <Link
           to="/"

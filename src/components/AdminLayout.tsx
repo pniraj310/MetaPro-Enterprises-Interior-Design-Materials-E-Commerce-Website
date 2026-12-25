@@ -6,6 +6,12 @@ import {
   LayoutDashboard,
   Package,
   FolderTree,
+  Users,
+  Hammer,
+  CalendarCheck2,
+  ReceiptIndianRupee,
+  FileText,
+  Wallet,
   MessageSquareText,
   SlidersHorizontal,
   Settings,
@@ -13,7 +19,6 @@ import {
   Menu,
   X,
   ExternalLink,
-  Plus,
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -59,6 +64,42 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       isActive: location.pathname.startsWith('/admin/categories'),
     },
     {
+      label: 'Customers',
+      path: '/admin/customers',
+      icon: Users,
+      isActive: location.pathname.startsWith('/admin/customers'),
+    },
+    {
+      label: 'Site Projects',
+      path: '/admin/projects',
+      icon: Hammer,
+      isActive: location.pathname.startsWith('/admin/projects'),
+    },
+    {
+      label: 'Work Logs',
+      path: '/admin/work-logs',
+      icon: CalendarCheck2,
+      isActive: location.pathname.startsWith('/admin/work-logs'),
+    },
+    {
+      label: 'Expenses',
+      path: '/admin/expenses',
+      icon: ReceiptIndianRupee,
+      isActive: location.pathname.startsWith('/admin/expenses'),
+    },
+    {
+      label: 'Invoices & Bills',
+      path: '/admin/invoices',
+      icon: FileText,
+      isActive: location.pathname.startsWith('/admin/invoices'),
+    },
+    {
+      label: 'Payments',
+      path: '/admin/payments',
+      icon: Wallet,
+      isActive: location.pathname.startsWith('/admin/payments'),
+    },
+    {
       label: 'Enquiries',
       path: '/admin/enquiries',
       icon: MessageSquareText,
@@ -71,7 +112,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       isActive: location.pathname.startsWith('/admin/slider'),
     },
     {
-      label: 'Website Settings',
+      label: 'Business Settings',
       path: '/admin/settings',
       icon: Settings,
       isActive: location.pathname.startsWith('/admin/settings'),
@@ -80,7 +121,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-gray-900 flex font-sans">
-      {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
@@ -88,14 +128,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         />
       )}
 
-      {/* Sidebar Navigation */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#08142C] text-white flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
-          <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div className="flex flex-col min-h-0 flex-1">
+          <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
             <Link to="/admin/dashboard" className="inline-flex items-center">
               <MetaProLogo variant="compact" theme="dark" size="xs" />
             </Link>
@@ -109,27 +148,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </button>
           </div>
 
-          <div className="px-5 py-3 border-b border-white/10 bg-white/5">
+          <div className="px-5 py-3 border-b border-white/10 bg-white/5 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#EAB01E] block">
-              Owner Panel
+              Business Management
             </span>
             <span className="text-xs text-gray-300 truncate block mt-0.5">
               {adminUser || 'Dheeraj Patel'}
             </span>
           </div>
 
-          <div className="p-4">
-            <Link
-              to="/admin/products/add"
-              onClick={() => setSidebarOpen(false)}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#EAB01E] hover:bg-[#d89f15] text-[#08142C] font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Product</span>
-            </Link>
-          </div>
-
-          <nav className="px-3 space-y-1">
+          <nav className="px-3 py-3 space-y-0.5 overflow-y-auto flex-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -137,7 +165,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   key={item.path}
                   to={item.path}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     item.isActive
                       ? 'bg-white/15 text-[#EAB01E] font-semibold'
                       : 'text-gray-300 hover:bg-white/10 hover:text-white'
@@ -151,19 +179,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </nav>
         </div>
 
-        <div className="p-4 border-t border-white/10 space-y-2">
+        <div className="p-3.5 border-t border-white/10 space-y-1.5 shrink-0">
           <Link
             to="/"
-            className="w-full py-2.5 px-3.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-200 text-xs font-medium flex items-center justify-between transition-colors"
+            className="w-full py-2 px-3.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-200 text-xs font-medium flex items-center justify-between transition-colors"
           >
-            <span>Open Website</span>
+            <span>Open Public Website</span>
             <ExternalLink className="w-3.5 h-3.5 text-[#EAB01E]" />
           </Link>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full py-2.5 px-3.5 rounded-lg text-red-300 hover:bg-red-500/15 hover:text-red-200 text-sm font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
+            className="w-full py-2 px-3.5 rounded-lg text-red-300 hover:bg-red-500/15 hover:text-red-200 text-sm font-medium flex items-center gap-2.5 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout</span>
@@ -171,9 +199,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <header className="bg-white border-b border-gray-200 sticky top-0 z-30 print:hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -196,20 +223,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              {primaryAction}
-              <Link
-                to="/"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 bg-white text-gray-800 text-xs font-semibold transition-colors"
-              >
-                <span>View Website</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#08142C]" />
-              </Link>
-            </div>
+            <div className="flex items-center gap-2.5 shrink-0">{primaryAction}</div>
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
           {children}
         </main>
       </div>

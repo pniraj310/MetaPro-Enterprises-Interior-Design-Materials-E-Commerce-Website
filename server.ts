@@ -34,6 +34,7 @@ import {
   updateEnquiryStatusInDb,
   resolveBusinessMeta,
 } from './src/db/products.ts';
+import { createBusinessAdminRouter } from './src/server/businessRoutes.ts';
 
 dotenv.config();
 
@@ -312,8 +313,12 @@ async function startServer() {
       res.status(401).json({ error: 'Invalid or expired admin session token.' });
       return;
     }
+    (req as any).adminUsername = verified.username || 'admin';
     next();
   };
+
+  // Mount Business Management Admin API (Customers, Projects, Work Logs, Expenses, Invoices, PDF, Payments, Dashboard)
+  app.use('/api/admin', createBusinessAdminRouter(requireAdmin));
 
   // Server-side admin email allowlist (Owner & authorized admins only)
   const getAdminAllowlist = (): string[] => {
@@ -1094,7 +1099,7 @@ async function startServer() {
    * GET /api/admin/payments
    * Admin portal endpoint: returns payments list with filter & search capabilities (Protected)
    */
-  app.get('/api/admin/payments', requireAdmin, (req: Request, res: Response) => {
+  app.get('/api/admin/gateway-payments', requireAdmin, (req: Request, res: Response) => {
     try {
       const { status, search } = req.query;
       let payments = loadPayments();

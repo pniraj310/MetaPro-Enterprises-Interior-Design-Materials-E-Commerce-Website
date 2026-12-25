@@ -1,21 +1,18 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from '../../components/SEOHelmet';
 import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../../components/ProductCard';
-import { FeaturedMaterialsSlider } from '../../components/FeaturedMaterialsSlider';
-import { resolveMaterialImage, MATERIAL_IMAGES } from '../../assets/materialImages';
-import { productService } from '../../services/productService';
-import { ArrowRight, MessageSquare, Search, ChevronRight } from 'lucide-react';
+import { FeaturedProductsSlider } from '../../components/FeaturedProductsSlider';
+import { resolveMaterialImage } from '../../assets/materialImages';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 
 const RECENTLY_VIEWED_KEY = 'metapro_recently_viewed_ids';
 
 export const Home: React.FC = () => {
   const { products, categories, businesses, settings, getBusinessById } = useProducts();
-  const [searchQuery, setSearchQuery] = useState('');
   const [businessFilter, setBusinessFilter] = useState<'all' | 'metapro' | 'kumar-pvc'>('all');
   const [recentIds, setRecentIds] = useState<string[]>([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     try {
@@ -39,10 +36,6 @@ export const Home: React.FC = () => {
   );
 
   const metapro = getBusinessById('metapro');
-  const metaproWhatsAppUrl = productService.generateBusinessWhatsAppUrl(
-    metapro.whatsAppNumber,
-    `Hello ${metapro.name || 'MetaPro Enterprises'}, I would like to enquire about your products.`
-  );
 
   const hasMultipleBusinesses = useMemo(() => {
     const present = new Set(activeProducts.map((p) => p.businessId));
@@ -54,7 +47,7 @@ export const Home: React.FC = () => {
       businessFilter === 'all'
         ? activeProducts
         : activeProducts.filter((p) => p.businessId === businessFilter);
-    return filtered.slice(0, 8);
+    return filtered.slice(0, 10);
   }, [activeProducts, businessFilter]);
 
   const recentlyViewedProducts = useMemo(() => {
@@ -63,18 +56,8 @@ export const Home: React.FC = () => {
     return recentIds
       .map((id) => byId.get(id))
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
-      .slice(0, 4);
+      .slice(0, 5);
   }, [activeProducts, recentIds]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (q) {
-      navigate(`/products?search=${encodeURIComponent(q)}`);
-    } else {
-      navigate('/products');
-    }
-  };
 
   return (
     <div className="w-full bg-[#F4F5F7] text-gray-900 min-h-screen font-sans pb-10 sm:pb-14">
@@ -106,83 +89,13 @@ export const Home: React.FC = () => {
         }}
       />
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 space-y-8 sm:space-y-12">
-        {/* SECTION 2: HERO SECTION */}
-        <section className="rounded-2xl overflow-hidden bg-white border border-gray-200">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-7 p-6 sm:p-9 lg:p-12 flex flex-col justify-center space-y-5">
-              <p className="text-xs sm:text-sm font-medium text-gray-500">
-                MetaPro Enterprises · Kumar PVC
-              </p>
+      <div className="site-container pt-4 sm:pt-6 space-y-6 sm:space-y-9 lg:space-y-10">
+        <h1 className="sr-only">MetaPro Enterprises and Kumar PVC Product Catalogue</h1>
 
-              <h1 className="text-[30px] sm:text-4xl lg:text-[44px] font-bold text-[#08142C] tracking-tight leading-[1.15] text-balance">
-                Materials That Shape Better Spaces.
-              </h1>
+        {/* SECTION 1: FEATURED PRODUCTS AUTOMATIC SLIDER */}
+        <FeaturedProductsSlider />
 
-              <p className="text-[15px] sm:text-base text-gray-600 leading-relaxed max-w-xl">
-                Explore quality interior materials, wall panels, ceiling solutions and hardware for residential and commercial spaces.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                <Link
-                  to="/products"
-                  className="min-h-[46px] px-6 py-3 rounded-lg bg-[#08142C] hover:bg-slate-800 text-white font-semibold text-sm sm:text-[15px] transition-colors flex items-center justify-center gap-2"
-                >
-                  <span>Explore Products</span>
-                  <ArrowRight className="w-4 h-4 text-[#EAB01E]" />
-                </Link>
-
-                {metaproWhatsAppUrl && (
-                  <a
-                    href={metaproWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[46px] px-6 py-3 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold text-sm sm:text-[15px] transition-colors flex items-center justify-center gap-2"
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Enquire on WhatsApp</span>
-                  </a>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 relative h-52 sm:h-72 lg:h-auto min-h-[220px] bg-gray-100 overflow-hidden">
-              <img
-                src={MATERIAL_IMAGES.heroShowroom}
-                alt="Interior wall panels and architectural materials showroom"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 3: PRODUCT SEARCH */}
-        <section aria-label="Search Products">
-          <form
-            onSubmit={handleSearchSubmit}
-            role="search"
-            className="max-w-2xl mx-auto flex items-center rounded-xl border border-gray-300 bg-white overflow-hidden focus-within:border-[#08142C] transition-colors"
-          >
-            <Search className="w-4 h-4 text-gray-400 ml-4 shrink-0" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search wall panels, fluted panels, ceiling solutions, screws..."
-              aria-label="Search products"
-              className="w-full px-3 py-3.5 text-sm sm:text-[15px] text-gray-900 placeholder:text-gray-400 bg-transparent focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="px-5 sm:px-6 min-h-[48px] bg-[#08142C] hover:bg-slate-800 text-white font-semibold text-sm shrink-0 cursor-pointer transition-colors"
-            >
-              Search
-            </button>
-          </form>
-        </section>
-
-        {/* SECTION 4: BROWSE CATEGORIES */}
+        {/* SECTION 2: BROWSE CATEGORIES */}
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-xl sm:text-2xl font-bold text-[#08142C] tracking-tight">
@@ -221,15 +134,12 @@ export const Home: React.FC = () => {
           </div>
         </section>
 
-        {/* SECTION 5: FEATURED MATERIALS AUTOMATIC PRODUCT SLIDER */}
-        <FeaturedMaterialsSlider />
-
         {/* SECTION 6: EXPLORE PRODUCTS */}
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#08142C] tracking-tight">
-                Explore Products
+                Explore All Products
               </h2>
             </div>
 
@@ -258,7 +168,7 @@ export const Home: React.FC = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5">
             {exploreProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -281,7 +191,7 @@ export const Home: React.FC = () => {
             <h2 className="text-base sm:text-lg font-semibold text-gray-900">
               Recently Viewed
             </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5">
               {recentlyViewedProducts.map((product) => (
                 <ProductCard key={`rv-${product.id}`} product={product} />
               ))}

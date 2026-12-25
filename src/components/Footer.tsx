@@ -31,7 +31,7 @@ export const Footer: React.FC = () => {
       </button>
 
       <div className="bg-[#08142C] text-gray-300">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="site-container py-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/10">
             {/* Brand Summary */}
             <div className="space-y-3">

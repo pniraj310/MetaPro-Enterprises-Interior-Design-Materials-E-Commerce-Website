@@ -41,8 +41,8 @@ export const AboutUs: React.FC = () => {
       />
 
       {/* Breadcrumb */}
-      <div className="border-b border-gray-200 bg-white py-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1200px] mx-auto flex items-center justify-between text-xs sm:text-sm text-gray-500">
+      <div className="border-b border-gray-200 bg-white py-3">
+        <div className="site-container flex items-center justify-between text-xs sm:text-sm text-gray-500">
           <Link
             to="/"
             className="hover:text-[#08142C] inline-flex items-center gap-1.5 font-medium text-gray-700"
@@ -54,7 +54,7 @@ export const AboutUs: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-8">
+      <div className="site-container pt-8 sm:pt-10 space-y-8">
         {/* Intro / About Section */}
         <section className="bg-white rounded-xl border border-gray-200 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5">
@@ -72,7 +72,7 @@ export const AboutUs: React.FC = () => {
                 ? 'Contact Our Businesses'
                 : settings.heroHeadline || 'Materials That Shape Better Spaces.'}
             </h1>
-            <p className="text-[15px] text-gray-700 leading-relaxed">
+            <p className="text-[15px] text-gray-700 leading-relaxed max-w-2xl">
               {settings.aboutText ||
                 'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation hardware for residential and commercial spaces.'}
             </p>

@@ -935,13 +935,25 @@ let memoryBusinesses: any[] = JSON.parse(JSON.stringify(SEED_BUSINESSES)).map((b
   updatedAt: new Date(),
 }));
 
+const DEFAULT_SLIDER_PRODUCT_IDS = [
+  'mp-prod-005', // PVC Marble Wall Panel – White Carrara
+  'mp-prod-007', // PVC Wooden Finish Wall Panel – Walnut
+  'mp-prod-008', // PVC High Gloss Wall Panel – Beige
+  'mp-prod-012', // PVC Ceiling Panel – White Matte
+  'mp-prod-014', // PVC Ceiling Panel – Marble Finish
+].filter((id) => memoryProducts.some((p) => p.id === id));
+
 let memorySliderConfig: any = {
   id: 1,
   enabled: true,
   autoplay: true,
   intervalMs: 4500,
-  productIds: memoryProducts.slice(0, 5).map((p) => p.id),
-  firstSlideProductId: memoryProducts[0]?.id || null,
+  productIds:
+    DEFAULT_SLIDER_PRODUCT_IDS.length > 0
+      ? DEFAULT_SLIDER_PRODUCT_IDS
+      : memoryProducts.slice(0, 5).map((p) => p.id),
+  firstSlideProductId:
+    DEFAULT_SLIDER_PRODUCT_IDS[0] || memoryProducts[0]?.id || null,
   updatedAt: new Date(),
 };
 

@@ -172,7 +172,7 @@ export const EnquiryListPage: React.FC = () => {
         canonicalPath="/enquiry-list"
       />
 
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="site-container space-y-6">
         {/* Heading */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-gray-200 pb-5">
           <div className="space-y-1.5">

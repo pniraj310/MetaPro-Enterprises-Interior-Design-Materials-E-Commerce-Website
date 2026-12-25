@@ -170,8 +170,8 @@ export const Products: React.FC = () => {
       />
 
       {/* Breadcrumb */}
-      <div className="border-b border-gray-200 bg-white py-2.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4 text-xs text-gray-500">
+      <div className="border-b border-gray-200 bg-white py-2.5">
+        <div className="site-container flex items-center justify-between gap-4 text-xs text-gray-500">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 truncate">
             <Link to="/" className="hover:text-[#08142C] text-gray-600 transition-colors shrink-0">
               Home
@@ -188,7 +188,7 @@ export const Products: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 space-y-5">
+      <div className="site-container pt-5 sm:pt-7 space-y-5">
         {/* Heading + Single Search Bar + Business Filter */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -320,7 +320,7 @@ export const Products: React.FC = () => {
 
         {/* Product Grid */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
