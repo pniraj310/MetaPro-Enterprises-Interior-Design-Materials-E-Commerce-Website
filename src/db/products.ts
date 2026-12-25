@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { eq, desc, or } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -6,8 +8,50 @@ import {
   enquiries,
   categories,
   businessSettings,
+  businesses,
+  sliderConfig,
   adminUsers,
 } from './schema.ts';
+
+export type BusinessId = 'metapro' | 'kumar-pvc';
+export type EnquiryStatus = 'New' | 'Contacted' | 'Closed';
+
+const SHOWROOM_STATE_FILE = path.resolve(process.cwd(), 'data', 'showroom_state.json');
+
+export const SEED_BUSINESSES = [
+  {
+    id: 'metapro' as BusinessId,
+    name: 'MetaPro Enterprises',
+    logoUrl: '',
+    phone: '7666323894',
+    whatsAppNumber: '917666323894',
+    email: 'pdheeraj351@gmail.com',
+    address:
+      'Pili Nadi, Sunday Market, Plot No. 02, Kamptee Road, Nagpur, Maharashtra 440026, India',
+    description:
+      'Interior materials, architectural wall and ceiling panels, and installation fasteners for residential and commercial spaces.',
+    instagramUrl: '',
+    facebookUrl: '',
+    youtubeUrl: '',
+    linkedinUrl: '',
+    active: true,
+  },
+  {
+    id: 'kumar-pvc' as BusinessId,
+    name: 'Kumar PVC',
+    logoUrl: '',
+    phone: '',
+    whatsAppNumber: '',
+    email: '',
+    address: '',
+    description: '',
+    instagramUrl: '',
+    facebookUrl: '',
+    youtubeUrl: '',
+    linkedinUrl: '',
+    active: true,
+  },
+];
 
 export function slugify(text: string): string {
   return text
@@ -25,7 +69,7 @@ export const SEED_CATEGORIES = [
     slug: 'fasteners-screws',
     description:
       'Black phosphated twinfast bugle-head drywall screws and self-drilling fasteners for gypsum boards, GI studs, and framing channels.',
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg',
     active: true,
   },
   {
@@ -34,7 +78,7 @@ export const SEED_CATEGORIES = [
     slug: 'anchor-bolts-hardware',
     description:
       'Torque-controlled yellow zinc M10 expansion anchor bolts, GI ceiling channels, and stainless steel concealed mounting clips.',
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg',
     active: true,
   },
   {
@@ -597,8 +641,12 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['GI Stud Framing', 'Panel Installation', 'False Ceilings'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__2__36bece9f.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__2__36bece9f.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.06_PM__2__2e57515f.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.07_PM_916b3946.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -624,8 +672,12 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['Gypsum Drywall', 'False Ceilings', 'Subframe Mounting'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.06_PM_53d89951.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.06_PM__1__e0deb1dc.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -651,8 +703,12 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['Carpentry', 'Wood Furring', 'Cabinetry Installation'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.06_PM__2__2e57515f.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.06_PM__2__2e57515f.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.08_PM__1__5bf6fb1d.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.08_PM_a771ec69.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -678,8 +734,12 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Concrete Ceilings', 'Heavy Channel Anchoring', 'Columns'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM_58f4d702.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM_58f4d702.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM__1__b3451b3b.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.05_PM_2f97c9c0.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -705,8 +765,12 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Structural Framing', 'HVAC Supports', 'Ceiling Hangers'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.05_PM__1__071ac75c.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.05_PM__2__4fdb6d12.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -732,8 +796,11 @@ export const SEED_PRODUCTS = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Lightweight Fixtures', 'Fittings', 'Electrical Channels'],
-    image: '/assets/images/material_fasteners_anchors_1790919426419.jpg',
-    images: ['/assets/images/material_fasteners_anchors_1790919426419.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM__1__b3451b3b.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM__1__b3451b3b.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.05_PM_2f97c9c0.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -741,26 +808,29 @@ export const SEED_PRODUCTS = [
   {
     id: 'mp-prod-024',
     slug: 'panel-installation-adhesive',
-    name: 'Panel Installation Adhesive',
+    name: 'Panel Installation Adhesive & Gun Applicator',
     price: 180,
     salePrice: 180,
     sku: 'MP-TL-ADH-24',
     stock: 200,
     minOrderQuantity: 1,
-    unit: 'tube',
+    unit: 'set',
     category: 'Installation Tools & Accessories',
     categoryId: 'cat-installation-tools',
     brand: 'MetaPro',
     description:
-      'Instant-grab hybrid polymer construction adhesive formulated for direct bonding of PVC marble and WPC panels without sagging.',
+      'Professional yellow silicone caulking gun applicator and instant-grab hybrid polymer construction adhesive for rapid panel bonding.',
     specifications: [
-      { label: 'Volume', value: '300 ml Cartridge' },
+      { label: 'Applicator', value: 'Heavy Duty Structural Cartridge Gun' },
       { label: 'Bond Type', value: 'Zero-Sag Instant Grab' },
-      { label: 'Unit', value: 'tube' },
+      { label: 'Unit', value: 'set' },
     ],
     applications: ['Wall Panel Bonding', 'Trim Fixing', 'Skirting'],
-    image: '/assets/images/adhesives_sealants_tools_1790924264227.jpg',
-    images: ['/assets/images/adhesives_sealants_tools_1790924264227.jpg'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.00_PM_b53aa4f3.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -768,7 +838,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'mp-prod-025',
     slug: 'pvc-panel-joining-profile',
-    name: 'PVC Panel Joining Profile',
+    name: 'PVC Panel Joining Profile & Corner Brackets',
     price: 45,
     salePrice: 45,
     sku: 'MP-TL-JPROF-25',
@@ -779,15 +849,18 @@ export const SEED_PRODUCTS = [
     categoryId: 'cat-installation-tools',
     brand: 'MetaPro',
     description:
-      'H-profile PVC joint connector strip for clean alignment and seamless visual transition between two panel sheets.',
+      'High-grade galvanized metal corner brackets and PVC joint connectors for clean alignment and robust structural panel mounting.',
     specifications: [
-      { label: 'Length', value: '8 ft (2440 mm)' },
-      { label: 'Material', value: 'Extruded PVC Joint Strip' },
+      { label: 'Bracket Type', value: 'Pre-punched GI Angle Bracket' },
+      { label: 'Material', value: 'Extruded PVC Joint Strip + Steel Bracket' },
       { label: 'Unit', value: 'piece' },
     ],
-    applications: ['Panel Sheet Transitions', 'Drywall Furring'],
-    image: '/assets/images/adhesives_sealants_tools_1790924264227.jpg',
-    images: ['/assets/images/adhesives_sealants_tools_1790924264227.jpg'],
+    applications: ['Panel Sheet Transitions', 'Drywall Furring', 'Corner Bracing'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM_ac184cf6.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM_ac184cf6.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.04_PM_4171f445.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -795,26 +868,29 @@ export const SEED_PRODUCTS = [
   {
     id: 'mp-prod-026',
     slug: 'panel-corner-finishing-profile',
-    name: 'Panel Corner Finishing Profile',
+    name: 'Snap-Off Heavy Duty Cutter Blades (SDI 1404H)',
     price: 55,
     salePrice: 55,
-    sku: 'MP-TL-CORN-26',
+    sku: 'MP-TL-BLD-26',
     stock: 250,
     minOrderQuantity: 1,
-    unit: 'piece',
+    unit: 'pack',
     category: 'Installation Tools & Accessories',
     categoryId: 'cat-installation-tools',
     brand: 'MetaPro',
     description:
-      'L-shaped outer corner guard and internal corner trim for clean, protected panel edge finishing.',
+      'SDI 1404H precision 18mm snap-off high-carbon replacement blades for trimming WPC fluted louvers, PVC marble sheets, and acoustic ceiling tiles.',
     specifications: [
-      { label: 'Length', value: '8 ft (2440 mm)' },
-      { label: 'Material', value: 'Impact-Resistant PVC' },
-      { label: 'Unit', value: 'piece' },
+      { label: 'Blade Size', value: '18 mm Snap-Off' },
+      { label: 'Pack Size', value: '10 pcs/pack' },
+      { label: 'Unit', value: 'pack' },
     ],
-    applications: ['External Corner Edging', 'Window Reveals', 'Wall Ends'],
-    image: '/assets/images/adhesives_sealants_tools_1790924264227.jpg',
-    images: ['/assets/images/adhesives_sealants_tools_1790924264227.jpg'],
+    applications: ['Panel Sizing', 'Trimming Louvers', 'Sheet Cutting'],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__1__3cc49e23.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__1__3cc49e23.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.04_PM_4171f445.jpeg',
+    ],
     featured: false,
     active: true,
     availability: 'Available',
@@ -837,6 +913,9 @@ function markDbOffline(err: any) {
 // In-memory clones
 let memoryProducts: any[] = JSON.parse(JSON.stringify(SEED_PRODUCTS)).map((p: any) => ({
   ...p,
+  businessId: p.businessId === 'kumar-pvc' ? 'kumar-pvc' : 'metapro',
+  businessName:
+    p.businessId === 'kumar-pvc' ? 'Kumar PVC' : 'MetaPro Enterprises',
   createdAt: new Date(),
   updatedAt: new Date(),
 }));
@@ -851,6 +930,21 @@ let memoryCategories: any[] = JSON.parse(JSON.stringify(SEED_CATEGORIES)).map((c
   updatedAt: new Date(),
 }));
 
+let memoryBusinesses: any[] = JSON.parse(JSON.stringify(SEED_BUSINESSES)).map((b: any) => ({
+  ...b,
+  updatedAt: new Date(),
+}));
+
+let memorySliderConfig: any = {
+  id: 1,
+  enabled: true,
+  autoplay: true,
+  intervalMs: 4500,
+  productIds: memoryProducts.slice(0, 5).map((p) => p.id),
+  firstSlideProductId: memoryProducts[0]?.id || null,
+  updatedAt: new Date(),
+};
+
 let memoryBusinessSettings: any = {
   id: 1,
   businessName: 'MetaPro Enterprises',
@@ -861,9 +955,9 @@ let memoryBusinessSettings: any = {
     'Pili Nadi, Sunday Market, Plot No. 02, Kamptee Road, Nagpur, Maharashtra 440026, India',
   heroHeadline: 'Materials That Shape Better Spaces.',
   heroSubheadline:
-    'Explore interior materials, architectural wall & ceiling panels, and precision fixing hardware from MetaPro Enterprises.',
+    'Explore quality interior materials, wall panels, ceiling solutions and hardware for residential and commercial spaces.',
   aboutText:
-    'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for customers working on homes, offices, commercial spaces, and interior renovation projects.',
+    'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for residential and commercial spaces.',
   instagramUrl: '',
   facebookUrl: '',
   youtubeUrl: '',
@@ -874,6 +968,69 @@ let memoryBusinessSettings: any = {
 
 let memoryAdminUsers: any[] = [];
 let memoryEnquiries: any[] = [];
+
+function loadPersistedFallbackState() {
+  try {
+    if (!fs.existsSync(SHOWROOM_STATE_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(SHOWROOM_STATE_FILE, 'utf-8'));
+    if (Array.isArray(raw.businesses) && raw.businesses.length > 0) {
+      memoryBusinesses = raw.businesses;
+    }
+    if (raw.sliderConfig && typeof raw.sliderConfig === 'object') {
+      memorySliderConfig = { ...memorySliderConfig, ...raw.sliderConfig };
+    }
+    if (Array.isArray(raw.enquiries)) {
+      memoryEnquiries = raw.enquiries;
+    }
+  } catch (err) {
+    console.warn('Could not load persisted showroom fallback state:', err);
+  }
+}
+
+function savePersistedFallbackState() {
+  try {
+    const dir = path.dirname(SHOWROOM_STATE_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      SHOWROOM_STATE_FILE,
+      JSON.stringify(
+        {
+          businesses: memoryBusinesses,
+          sliderConfig: memorySliderConfig,
+          enquiries: memoryEnquiries,
+        },
+        null,
+        2
+      ),
+      'utf-8'
+    );
+  } catch (err) {
+    console.warn('Could not persist showroom fallback state:', err);
+  }
+}
+
+loadPersistedFallbackState();
+
+export function resolveBusinessMeta(businessId?: string): {
+  businessId: BusinessId;
+  businessName: string;
+} {
+  const normalized: BusinessId = businessId === 'kumar-pvc' ? 'kumar-pvc' : 'metapro';
+  const match = memoryBusinesses.find((b) => b.id === normalized);
+  return {
+    businessId: normalized,
+    businessName: match?.name || (normalized === 'kumar-pvc' ? 'Kumar PVC' : 'MetaPro Enterprises'),
+  };
+}
+
+function ensureProductBusinessFields(row: any) {
+  const meta = resolveBusinessMeta(row?.businessId);
+  return {
+    ...row,
+    businessId: meta.businessId,
+    businessName: row?.businessName || meta.businessName,
+  };
+}
 
 // ============================================================================
 // PRODUCTS REPOSITORY
@@ -914,13 +1071,13 @@ export async function getAllProductsFromDb() {
         existing[0].featured = true;
       }
       isDbConnected = true;
-      return existing;
+      return existing.map(ensureProductBusinessFields);
     } catch (error) {
       markDbOffline(error);
     }
   }
 
-  return [...memoryProducts];
+  return memoryProducts.map(ensureProductBusinessFields);
 }
 
 export async function getProductByIdFromDb(idOrSlug: string) {
@@ -931,7 +1088,7 @@ export async function getProductByIdFromDb(idOrSlug: string) {
         .from(products)
         .where(or(eq(products.id, idOrSlug), eq(products.slug, idOrSlug)));
       isDbConnected = true;
-      if (rows.length > 0) return rows[0];
+      if (rows.length > 0) return ensureProductBusinessFields(rows[0]);
     } catch (error) {
       markDbOffline(error);
     }
@@ -940,7 +1097,7 @@ export async function getProductByIdFromDb(idOrSlug: string) {
   const found = memoryProducts.find(
     (p) => p.id === idOrSlug || p.slug === idOrSlug
   );
-  return found || null;
+  return found ? ensureProductBusinessFields(found) : null;
 }
 
 export async function createProductInDb(data: {
@@ -950,6 +1107,8 @@ export async function createProductInDb(data: {
   description: string;
   category: string;
   categoryId?: string;
+  businessId?: string;
+  businessName?: string;
   brand?: string;
   price: number;
   salePrice?: number;
@@ -965,22 +1124,26 @@ export async function createProductInDb(data: {
   applications?: string[];
   featured?: boolean;
 }) {
+  const bMeta = resolveBusinessMeta(data.businessId);
+  const idPrefix = bMeta.businessId === 'kumar-pvc' ? 'kp-prod-' : 'mp-prod-';
   const id =
     data.id ||
-    `mp-prod-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+    `${idPrefix}${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
   const slug = data.slug || slugify(data.name) || id;
   const newProduct = {
     id,
     slug,
-    name: data.name,
-    description: data.description,
-    category: data.category,
+    name: data.name.trim(),
+    description: data.description.trim(),
+    category: data.category.trim(),
     categoryId: data.categoryId || slugify(data.category),
-    brand: data.brand || 'MetaPro',
-    price: Math.round(Number(data.price) || 0),
+    businessId: bMeta.businessId,
+    businessName: bMeta.businessName,
+    brand: data.brand || bMeta.businessName,
+    price: Math.max(0, Math.round(Number(data.price) || 0)),
     salePrice: data.salePrice
-      ? Math.round(Number(data.salePrice))
-      : Math.round(Number(data.price) || 0),
+      ? Math.max(0, Math.round(Number(data.salePrice)))
+      : Math.max(0, Math.round(Number(data.price) || 0)),
     sku: data.sku || `MP-${Date.now().toString().slice(-5)}`,
     stock: typeof data.stock === 'number' ? data.stock : 50,
     minOrderQuantity: typeof data.minOrderQuantity === 'number' ? data.minOrderQuantity : 1,
@@ -1024,6 +1187,8 @@ export async function updateProductInDb(
     description: string;
     category: string;
     categoryId: string;
+    businessId: string;
+    businessName: string;
     brand: string;
     price: number;
     salePrice: number;
@@ -1040,6 +1205,9 @@ export async function updateProductInDb(
     featured: boolean;
   }>
 ) {
+  const nextBusiness =
+    data.businessId !== undefined ? resolveBusinessMeta(data.businessId) : null;
+
   if (isDbConnected !== false) {
     try {
       if (data.featured === true) {
@@ -1048,21 +1216,25 @@ export async function updateProductInDb(
 
       const updatePayload: Record<string, any> = { updatedAt: new Date() };
       if (data.name !== undefined) {
-        updatePayload.name = data.name;
+        updatePayload.name = data.name.trim();
         if (!data.slug) updatePayload.slug = slugify(data.name);
       }
       if (data.slug !== undefined) updatePayload.slug = data.slug;
-      if (data.description !== undefined) updatePayload.description = data.description;
-      if (data.category !== undefined) updatePayload.category = data.category;
+      if (data.description !== undefined) updatePayload.description = data.description.trim();
+      if (data.category !== undefined) updatePayload.category = data.category.trim();
       if (data.categoryId !== undefined) updatePayload.categoryId = data.categoryId;
+      if (nextBusiness) {
+        updatePayload.businessId = nextBusiness.businessId;
+        updatePayload.businessName = nextBusiness.businessName;
+      }
       if (data.brand !== undefined) updatePayload.brand = data.brand;
-      if (data.price !== undefined) updatePayload.price = Math.round(Number(data.price) || 0);
+      if (data.price !== undefined) updatePayload.price = Math.max(0, Math.round(Number(data.price) || 0));
       if (data.salePrice !== undefined)
-        updatePayload.salePrice = Math.round(Number(data.salePrice) || 0);
+        updatePayload.salePrice = Math.max(0, Math.round(Number(data.salePrice) || 0));
       if (data.sku !== undefined) updatePayload.sku = data.sku;
-      if (data.stock !== undefined) updatePayload.stock = Math.round(Number(data.stock) || 0);
+      if (data.stock !== undefined) updatePayload.stock = Math.max(0, Math.round(Number(data.stock) || 0));
       if (data.minOrderQuantity !== undefined)
-        updatePayload.minOrderQuantity = Math.round(Number(data.minOrderQuantity) || 1);
+        updatePayload.minOrderQuantity = Math.max(1, Math.round(Number(data.minOrderQuantity) || 1));
       if (data.unit !== undefined) updatePayload.unit = data.unit;
       if (data.image !== undefined) updatePayload.image = data.image;
       if (data.images !== undefined) updatePayload.images = data.images;
@@ -1078,7 +1250,7 @@ export async function updateProductInDb(
         .where(eq(products.id, id))
         .returning();
       isDbConnected = true;
-      if (result.length > 0) return result[0];
+      if (result.length > 0) return ensureProductBusinessFields(result[0]);
     } catch (error) {
       markDbOffline(error);
     }
@@ -1090,14 +1262,15 @@ export async function updateProductInDb(
     memoryProducts.forEach((p) => (p.featured = false));
   }
   const current = memoryProducts[idx];
-  const updated = {
+  const updated = ensureProductBusinessFields({
     ...current,
     ...data,
+    ...(nextBusiness || {}),
     slug: data.slug || (data.name ? slugify(data.name) : current.slug),
-    price: data.price !== undefined ? Math.round(Number(data.price) || 0) : current.price,
-    salePrice: data.salePrice !== undefined ? Math.round(Number(data.salePrice) || 0) : current.salePrice,
+    price: data.price !== undefined ? Math.max(0, Math.round(Number(data.price) || 0)) : current.price,
+    salePrice: data.salePrice !== undefined ? Math.max(0, Math.round(Number(data.salePrice) || 0)) : current.salePrice,
     updatedAt: new Date(),
-  };
+  });
   memoryProducts[idx] = updated;
   return updated;
 }
@@ -1439,10 +1612,186 @@ export async function updateBusinessSettingsInDb(
 }
 
 // ============================================================================
+// BUSINESSES REPOSITORY (Dual Business Support: MetaPro & Kumar PVC)
+// ============================================================================
+
+export async function getAllBusinessesFromDb() {
+  if (isDbConnected !== false) {
+    try {
+      let existing = await db.select().from(businesses);
+      if (existing.length === 0) {
+        await db.insert(businesses).values(SEED_BUSINESSES).onConflictDoNothing();
+        existing = await db.select().from(businesses);
+      }
+      isDbConnected = true;
+      return existing;
+    } catch (error) {
+      markDbOffline(error);
+    }
+  }
+
+  return [...memoryBusinesses];
+}
+
+export async function getBusinessByIdFromDb(id: string) {
+  const list = await getAllBusinessesFromDb();
+  return list.find((b) => b.id === id) || null;
+}
+
+export async function updateBusinessInDb(
+  id: string,
+  data: Partial<{
+    name: string;
+    logoUrl: string;
+    phone: string;
+    whatsAppNumber: string;
+    email: string;
+    address: string;
+    description: string;
+    instagramUrl: string;
+    facebookUrl: string;
+    youtubeUrl: string;
+    linkedinUrl: string;
+    active: boolean;
+  }>
+) {
+  const cleanId: BusinessId = id === 'kumar-pvc' ? 'kumar-pvc' : 'metapro';
+  const sanitized: Record<string, any> = { updatedAt: new Date() };
+  if (data.name !== undefined) sanitized.name = String(data.name).trim();
+  if (data.logoUrl !== undefined) sanitized.logoUrl = String(data.logoUrl).trim();
+  if (data.phone !== undefined) sanitized.phone = String(data.phone).trim();
+  if (data.whatsAppNumber !== undefined)
+    sanitized.whatsAppNumber = String(data.whatsAppNumber).replace(/[^0-9]/g, '');
+  if (data.email !== undefined) sanitized.email = String(data.email).trim();
+  if (data.address !== undefined) sanitized.address = String(data.address).trim();
+  if (data.description !== undefined) sanitized.description = String(data.description).trim();
+  if (data.instagramUrl !== undefined) sanitized.instagramUrl = String(data.instagramUrl).trim();
+  if (data.facebookUrl !== undefined) sanitized.facebookUrl = String(data.facebookUrl).trim();
+  if (data.youtubeUrl !== undefined) sanitized.youtubeUrl = String(data.youtubeUrl).trim();
+  if (data.linkedinUrl !== undefined) sanitized.linkedinUrl = String(data.linkedinUrl).trim();
+  if (data.active !== undefined) sanitized.active = Boolean(data.active);
+
+  if (isDbConnected !== false) {
+    try {
+      await getAllBusinessesFromDb();
+      const updated = await db
+        .update(businesses)
+        .set(sanitized)
+        .where(eq(businesses.id, cleanId))
+        .returning();
+      if (updated.length > 0) {
+        if (sanitized.name) {
+          await db
+            .update(products)
+            .set({ businessName: sanitized.name })
+            .where(eq(products.businessId, cleanId));
+        }
+        isDbConnected = true;
+        return updated[0];
+      }
+    } catch (error) {
+      markDbOffline(error);
+    }
+  }
+
+  const idx = memoryBusinesses.findIndex((b) => b.id === cleanId);
+  if (idx === -1) return null;
+  memoryBusinesses[idx] = { ...memoryBusinesses[idx], ...sanitized };
+  if (sanitized.name) {
+    memoryProducts.forEach((p) => {
+      if (p.businessId === cleanId) p.businessName = sanitized.name;
+    });
+  }
+  savePersistedFallbackState();
+  return { ...memoryBusinesses[idx] };
+}
+
+// ============================================================================
+// HOMEPAGE SLIDER CONFIGURATION REPOSITORY
+// ============================================================================
+
+export async function getSliderConfigFromDb() {
+  if (isDbConnected !== false) {
+    try {
+      const rows = await db.select().from(sliderConfig).where(eq(sliderConfig.id, 1));
+      if (rows.length === 0) {
+        const inserted = await db
+          .insert(sliderConfig)
+          .values({
+            id: 1,
+            enabled: memorySliderConfig.enabled,
+            autoplay: memorySliderConfig.autoplay,
+            intervalMs: memorySliderConfig.intervalMs,
+            productIds: memorySliderConfig.productIds,
+            firstSlideProductId: memorySliderConfig.firstSlideProductId,
+          })
+          .returning();
+        isDbConnected = true;
+        return inserted[0];
+      }
+      isDbConnected = true;
+      return rows[0];
+    } catch (error) {
+      markDbOffline(error);
+    }
+  }
+
+  return { ...memorySliderConfig };
+}
+
+export async function updateSliderConfigInDb(
+  data: Partial<{
+    enabled: boolean;
+    autoplay: boolean;
+    intervalMs: number;
+    productIds: string[];
+    firstSlideProductId: string | null;
+  }>
+) {
+  const sanitizedInterval =
+    data.intervalMs !== undefined
+      ? Math.min(15000, Math.max(2000, Math.round(Number(data.intervalMs) || 4500)))
+      : undefined;
+
+  const cleanProductIds = Array.isArray(data.productIds)
+    ? Array.from(new Set(data.productIds.filter((id) => typeof id === 'string' && id.trim().length > 0)))
+    : undefined;
+
+  const payload: Record<string, any> = { updatedAt: new Date() };
+  if (data.enabled !== undefined) payload.enabled = Boolean(data.enabled);
+  if (data.autoplay !== undefined) payload.autoplay = Boolean(data.autoplay);
+  if (sanitizedInterval !== undefined) payload.intervalMs = sanitizedInterval;
+  if (cleanProductIds !== undefined) payload.productIds = cleanProductIds;
+  if (data.firstSlideProductId !== undefined) {
+    payload.firstSlideProductId = data.firstSlideProductId ? String(data.firstSlideProductId) : null;
+  }
+
+  if (isDbConnected !== false) {
+    try {
+      await getSliderConfigFromDb();
+      const updated = await db
+        .update(sliderConfig)
+        .set(payload)
+        .where(eq(sliderConfig.id, 1))
+        .returning();
+      isDbConnected = true;
+      if (updated.length > 0) return updated[0];
+    } catch (error) {
+      markDbOffline(error);
+    }
+  }
+
+  memorySliderConfig = { ...memorySliderConfig, ...payload };
+  savePersistedFallbackState();
+  return { ...memorySliderConfig };
+}
+
+// ============================================================================
 // ADMIN AUTHENTICATION REPOSITORY (PBKDF2-SHA512 Hashed Passwords)
 // ============================================================================
 
-const TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || 'metapro-default-admin-secret-2026';
+const TOKEN_SECRET =
+  process.env.ADMIN_TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
 
 export function hashPassword(password: string, salt: string): string {
   return crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
@@ -1465,13 +1814,19 @@ export function createAdminToken(username: string): string {
 export function verifyAdminToken(token?: string): { valid: boolean; username?: string } {
   if (!token) return { valid: false };
   try {
-    const [base64Payload, signature] = token.split('.');
+    const parts = token.split('.');
+    if (parts.length !== 2) return { valid: false };
+    const [base64Payload, signature] = parts;
     if (!base64Payload || !signature) return { valid: false };
     const expectedSig = crypto
       .createHmac('sha256', TOKEN_SECRET)
       .update(base64Payload)
       .digest('base64url');
-    if (signature !== expectedSig) return { valid: false };
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return { valid: false };
+    }
     const parsed = JSON.parse(Buffer.from(base64Payload, 'base64url').toString('utf8'));
     if (!parsed.exp || Date.now() > parsed.exp) return { valid: false };
     return { valid: true, username: parsed.sub };
@@ -1483,7 +1838,11 @@ export function verifyAdminToken(token?: string): { valid: boolean; username?: s
 export async function ensureDefaultAdminUser() {
   const initialUser = process.env.ADMIN_INITIAL_USER || 'admin';
   const initialEmail = process.env.ADMIN_INITIAL_EMAIL || 'pdheeraj351@gmail.com';
-  const initialPass = process.env.ADMIN_INITIAL_PASSWORD || 'admin123';
+  const initialPass = process.env.ADMIN_INITIAL_PASSWORD;
+
+  if (!initialPass) {
+    return;
+  }
 
   if (memoryAdminUsers.length === 0) {
     const salt = crypto.randomBytes(16).toString('hex');
@@ -1517,27 +1876,40 @@ export async function ensureDefaultAdminUser() {
   }
 }
 
-export async function authenticateAdminInDb(identifier: string, password: string) {
+export async function authenticateAdminInDb(
+  identifier: string,
+  password: string
+): Promise<{ username: string; email: string; token: string } | { notConfigured: true } | null> {
   await ensureDefaultAdminUser();
   const cleanId = identifier.trim().toLowerCase();
 
   if (isDbConnected !== false) {
     try {
       const allAdmins = await db.select().from(adminUsers);
+      if (allAdmins.length === 0) {
+        return { notConfigured: true };
+      }
       const matched = allAdmins.find(
         (u) => u.username.toLowerCase() === cleanId || u.email.toLowerCase() === cleanId
       );
       if (matched) {
         const computedHash = hashPassword(password, matched.salt);
-        if (computedHash === matched.passwordHash) {
+        const a = Buffer.from(computedHash, 'hex');
+        const b = Buffer.from(matched.passwordHash, 'hex');
+        if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
           const token = createAdminToken(matched.username);
           return { username: matched.username, email: matched.email, token };
         }
         return null;
       }
+      return null;
     } catch (error) {
       markDbOffline(error);
     }
+  }
+
+  if (memoryAdminUsers.length === 0) {
+    return { notConfigured: true };
   }
 
   const matched = memoryAdminUsers.find(
@@ -1545,32 +1917,58 @@ export async function authenticateAdminInDb(identifier: string, password: string
   );
   if (!matched) return null;
   const computedHash = hashPassword(password, matched.salt);
-  if (computedHash !== matched.passwordHash) return null;
+  const a = Buffer.from(computedHash, 'hex');
+  const b = Buffer.from(matched.passwordHash, 'hex');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   const token = createAdminToken(matched.username);
   return { username: matched.username, email: matched.email, token };
 }
 
 // ============================================================================
-// ENQUIRIES REPOSITORY
+// ENQUIRIES REPOSITORY (Separate Business Routing + Reference Numbers)
 // ============================================================================
+
+function generateEnquiryRef(businessId: BusinessId): string {
+  const prefix = businessId === 'kumar-pvc' ? 'KP' : 'MP';
+  const timePart = Date.now().toString(36).toUpperCase().slice(-4);
+  const randPart = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `${prefix}-ENQ-${timePart}${randPart}`;
+}
 
 export async function createEnquiryInDb(data: {
   userUid?: string;
+  businessId?: string;
+  businessName?: string;
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
   projectType?: string;
-  items: { productId: string; name: string; quantity: number; unit?: string }[];
+  items: {
+    productId: string;
+    name: string;
+    quantity: number;
+    unit?: string;
+    sku?: string;
+    price?: number;
+    businessId?: string;
+    businessName?: string;
+  }[];
   notes?: string;
 }) {
+  const bMeta = resolveBusinessMeta(data.businessId);
+  const referenceNumber = generateEnquiryRef(bMeta.businessId);
+
   if (isDbConnected !== false) {
     try {
       const result = await db
         .insert(enquiries)
         .values({
+          referenceNumber,
+          businessId: bMeta.businessId,
+          businessName: bMeta.businessName,
           userUid: data.userUid || null,
           customerName: data.customerName || 'Showroom Visitor',
-          customerPhone: data.customerPhone || 'WhatsApp Enquiry',
+          customerPhone: data.customerPhone || 'Not provided',
           customerEmail: data.customerEmail || null,
           projectType: data.projectType || 'Interior Project',
           items: data.items,
@@ -1585,33 +1983,96 @@ export async function createEnquiryInDb(data: {
     }
   }
 
+  const nextId =
+    memoryEnquiries.reduce((max, e) => (typeof e.id === 'number' && e.id > max ? e.id : max), 0) + 1;
   const memoryEnquiry = {
-    id: memoryEnquiries.length + 1,
+    id: nextId,
+    referenceNumber,
+    businessId: bMeta.businessId,
+    businessName: bMeta.businessName,
     userUid: data.userUid || null,
     customerName: data.customerName || 'Showroom Visitor',
-    customerPhone: data.customerPhone || 'WhatsApp Enquiry',
+    customerPhone: data.customerPhone || 'Not provided',
     customerEmail: data.customerEmail || null,
     projectType: data.projectType || 'Interior Project',
     items: data.items,
     notes: data.notes || null,
-    status: 'New',
-    createdAt: new Date(),
+    status: 'New' as EnquiryStatus,
+    createdAt: new Date().toISOString(),
   };
 
   memoryEnquiries.unshift(memoryEnquiry);
+  savePersistedFallbackState();
   return memoryEnquiry;
 }
 
-export async function getAllEnquiriesFromDb() {
+export async function getAllEnquiriesFromDb(filters?: {
+  search?: string;
+  businessId?: string;
+  status?: string;
+}) {
+  let list: any[] = [];
   if (isDbConnected !== false) {
     try {
-      const list = await db.select().from(enquiries).orderBy(desc(enquiries.createdAt));
+      list = await db.select().from(enquiries).orderBy(desc(enquiries.createdAt));
       isDbConnected = true;
-      return list;
+    } catch (error) {
+      markDbOffline(error);
+      list = [...memoryEnquiries];
+    }
+  } else {
+    list = [...memoryEnquiries];
+  }
+
+  list = list.map((e) => {
+    const bMeta = resolveBusinessMeta(e.businessId);
+    return {
+      ...e,
+      referenceNumber: e.referenceNumber || `${bMeta.businessId === 'kumar-pvc' ? 'KP' : 'MP'}-ENQ-${String(e.id).padStart(4, '0')}`,
+      businessId: bMeta.businessId,
+      businessName: e.businessName || bMeta.businessName,
+      status: e.status === 'Contacted' || e.status === 'Closed' ? e.status : 'New',
+    };
+  });
+
+  if (filters?.businessId && filters.businessId !== 'all') {
+    list = list.filter((e) => e.businessId === filters.businessId);
+  }
+  if (filters?.status && filters.status !== 'all') {
+    list = list.filter((e) => e.status === filters.status);
+  }
+  if (filters?.search && filters.search.trim().length > 0) {
+    const q = filters.search.trim().toLowerCase();
+    list = list.filter(
+      (e) =>
+        (e.referenceNumber && e.referenceNumber.toLowerCase().includes(q)) ||
+        (e.customerName && e.customerName.toLowerCase().includes(q)) ||
+        (e.customerPhone && e.customerPhone.toLowerCase().includes(q)) ||
+        (e.customerEmail && e.customerEmail.toLowerCase().includes(q))
+    );
+  }
+
+  return list;
+}
+
+export async function updateEnquiryStatusInDb(id: number, status: EnquiryStatus) {
+  if (isDbConnected !== false) {
+    try {
+      const updated = await db
+        .update(enquiries)
+        .set({ status })
+        .where(eq(enquiries.id, id))
+        .returning();
+      isDbConnected = true;
+      if (updated.length > 0) return updated[0];
     } catch (error) {
       markDbOffline(error);
     }
   }
 
-  return [...memoryEnquiries];
+  const idx = memoryEnquiries.findIndex((e) => Number(e.id) === Number(id));
+  if (idx === -1) return null;
+  memoryEnquiries[idx] = { ...memoryEnquiries[idx], status };
+  savePersistedFallbackState();
+  return memoryEnquiries[idx];
 }

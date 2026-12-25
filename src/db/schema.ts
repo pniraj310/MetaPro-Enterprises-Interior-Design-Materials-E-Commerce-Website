@@ -29,6 +29,23 @@ export const categories = pgTable('categories', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
+export const businesses = pgTable('businesses', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  logoUrl: text('logo_url').notNull().default(''),
+  phone: text('phone').notNull().default(''),
+  whatsAppNumber: text('whatsapp_number').notNull().default(''),
+  email: text('email').notNull().default(''),
+  address: text('address').notNull().default(''),
+  description: text('description').notNull().default(''),
+  instagramUrl: text('instagram_url').notNull().default(''),
+  facebookUrl: text('facebook_url').notNull().default(''),
+  youtubeUrl: text('youtube_url').notNull().default(''),
+  linkedinUrl: text('linkedin_url').notNull().default(''),
+  active: boolean('active').notNull().default(true),
+  updatedAt: timestamp('updated_at').defaultNow(),
+});
+
 export const products = pgTable('products', {
   id: text('id').primaryKey(),
   slug: text('slug'),
@@ -36,6 +53,8 @@ export const products = pgTable('products', {
   description: text('description').notNull(),
   category: text('category').notNull(),
   categoryId: text('category_id'),
+  businessId: text('business_id').notNull().default('metapro'),
+  businessName: text('business_name').notNull().default('MetaPro Enterprises'),
   brand: text('brand').default('MetaPro'),
   price: integer('price').notNull(),
   salePrice: integer('sale_price'),
@@ -51,6 +70,16 @@ export const products = pgTable('products', {
   applications: jsonb('applications').$type<string[]>().default([]),
   featured: boolean('featured').default(false),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+});
+
+export const sliderConfig = pgTable('slider_config', {
+  id: integer('id').primaryKey().default(1),
+  enabled: boolean('enabled').notNull().default(true),
+  autoplay: boolean('autoplay').notNull().default(true),
+  intervalMs: integer('interval_ms').notNull().default(4500),
+  productIds: jsonb('product_ids').$type<string[]>().notNull().default([]),
+  firstSlideProductId: text('first_slide_product_id'),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
 
@@ -71,12 +100,12 @@ export const businessSettings = pgTable('business_settings', {
   heroSubheadline: text('hero_subheadline')
     .notNull()
     .default(
-      'Explore interior materials, architectural wall & ceiling panels, and precision fixing hardware from MetaPro Enterprises.'
+      'Explore quality interior materials, wall panels, ceiling solutions and hardware for residential and commercial spaces.'
     ),
   aboutText: text('about_text')
     .notNull()
     .default(
-      'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for customers working on homes, offices, commercial spaces, and interior renovation projects.'
+      'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for residential and commercial spaces.'
     ),
   instagramUrl: text('instagram_url').notNull().default(''),
   facebookUrl: text('facebook_url').notNull().default(''),
@@ -87,13 +116,27 @@ export const businessSettings = pgTable('business_settings', {
 
 export const enquiries = pgTable('enquiries', {
   id: serial('id').primaryKey(),
+  referenceNumber: text('reference_number').notNull().default(''),
+  businessId: text('business_id').notNull().default('metapro'),
+  businessName: text('business_name').notNull().default('MetaPro Enterprises'),
   userUid: text('user_uid'),
   customerName: text('customer_name').notNull(),
   customerPhone: text('customer_phone').notNull(),
   customerEmail: text('customer_email'),
   projectType: text('project_type'),
   items: jsonb('items')
-    .$type<{ productId: string; name: string; quantity: number; unit?: string }[]>()
+    .$type<
+      {
+        productId: string;
+        name: string;
+        quantity: number;
+        unit?: string;
+        sku?: string;
+        price?: number;
+        businessId?: string;
+        businessName?: string;
+      }[]
+    >()
     .notNull(),
   notes: text('notes'),
   status: text('status').notNull().default('New'),

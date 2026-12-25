@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Product, ProductFormData, ProductSpecification } from '../types/product';
+import { BusinessId, Product, ProductFormData, ProductSpecification } from '../types/product';
 import { useProducts } from '../context/ProductContext';
 import { CATEGORIES } from '../services/productService';
 import { MATERIAL_IMAGES, resolveMaterialImage } from '../assets/materialImages';
@@ -27,11 +27,14 @@ interface ProductFormProps {
 const STUDIO_IMAGE_PRESETS = [
   { label: 'Fluted & WPC Panels', url: MATERIAL_IMAGES.flutedWpcPanels },
   { label: 'PVC Marble & Ceiling Tiles', url: MATERIAL_IMAGES.pvcMarbleCeiling },
-  { label: 'Fasteners & Anchor Bolts', url: MATERIAL_IMAGES.fastenersAnchors },
+  { label: 'Sleeve Expansion Anchor', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg' },
+  { label: 'Heavy Duty M10 Anchor', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM_58f4d702.jpeg' },
+  { label: 'Black Drywall Screws Box', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__2__36bece9f.jpeg' },
+  { label: 'Self Drilling Screws Box', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg' },
+  { label: 'Yellow Sealant Gun (JUST ME)', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg' },
+  { label: 'SDI Snap-Off Blades 1404H', url: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__1__3cc49e23.jpeg' },
   { label: 'Aluminium Profiles & Trims', url: MATERIAL_IMAGES.hardwareProfilesTrims },
-  { label: 'Adhesives, Mesh Tapes & Tools', url: MATERIAL_IMAGES.adhesivesSealantsTools },
   { label: 'Showroom Interior Overview', url: MATERIAL_IMAGES.heroShowroom },
-  { label: 'Commercial Space Application', url: MATERIAL_IMAGES.spaceApplications },
 ];
 
 export const ProductForm: React.FC<ProductFormProps> = ({
@@ -40,7 +43,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   onCancel,
   isLoading = false,
 }) => {
-  const { categories } = useProducts();
+  const { categories, businesses } = useProducts();
 
   const availableCategoryNames =
     categories.length > 0
@@ -49,6 +52,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   // Basic Information
   const [name, setName] = useState('');
+  const [businessId, setBusinessId] = useState<BusinessId>('metapro');
   const [category, setCategory] = useState(availableCategoryNames[0] || 'Fluted Panels');
   const [description, setDescription] = useState('');
   const [sku, setSku] = useState('');
@@ -87,6 +91,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   useEffect(() => {
     if (initialData) {
       setName(initialData.name);
+      setBusinessId(initialData.businessId || 'metapro');
       setCategory(initialData.category);
       setDescription(initialData.description);
       setSku(initialData.sku || '');
@@ -121,6 +126,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       setFeatured(Boolean(initialData.featured));
     } else {
       setName('');
+      setBusinessId('metapro');
       setCategory(availableCategoryNames[0] || 'Fluted Panels');
       setDescription('');
       setSku('');
@@ -307,8 +313,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       ...additionalImages.map((img) => img.trim()).filter((img) => img && img !== mainImage.trim()),
     ];
 
+    const selectedBusiness = businesses.find((b) => b.id === businessId);
+
     onSubmit({
       name: name.trim(),
+      businessId,
+      businessName:
+        selectedBusiness?.name ||
+        (businessId === 'kumar-pvc' ? 'Kumar PVC' : 'MetaPro Enterprises'),
       category: category.trim(),
       description: description.trim(),
       sku: sku.trim() || `MP-${Date.now().toString().slice(-4)}`,
@@ -353,6 +365,23 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 <AlertCircle className="w-3.5 h-3.5" /> {errors.name}
               </p>
             )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-stone-700 mb-1">
+              Business *
+            </label>
+            <select
+              value={businessId}
+              onChange={(e) => setBusinessId(e.target.value as BusinessId)}
+              className="w-full px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:border-[#08142C]"
+            >
+              {businesses.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -879,7 +908,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#08142C] hover:bg-stone-900 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
         >
           <Check className="w-4 h-4 text-[#EAB01E]" />
-          <span>{isLoading ? 'Saving to PostgreSQL...' : 'Save Product'}</span>
+          <span>{isLoading ? 'Saving Product...' : 'Save Product'}</span>
         </button>
       </div>
     </form>

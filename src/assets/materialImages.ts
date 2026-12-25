@@ -33,14 +33,17 @@ export function resolveMaterialImage(url?: string, category?: string): string {
     return url;
   }
   const cat = (category || '').toLowerCase();
+  if (url && (url.startsWith('/assets/aistudio/') || url.startsWith('/public/assets/aistudio/'))) {
+    return url.replace('/public', '');
+  }
   if (cat.includes('profile') || cat.includes('trim') || cat.includes('channel') || cat.includes('framing')) {
-    return hardwareProfilesTrimsImg;
+    return '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.02_PM_ac184cf6.jpeg';
   }
   if (cat.includes('adhesive') || cat.includes('sealant') || cat.includes('tape') || cat.includes('tool')) {
-    return adhesivesSealantsToolsImg;
+    return '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg';
   }
   if (cat.includes('fastener') || cat.includes('screw') || cat.includes('anchor') || cat.includes('hardware')) {
-    return fastenersAnchorsImg;
+    return '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg';
   }
   if (cat.includes('fluted') || cat.includes('wpc')) return flutedWpcPanelsImg;
   if (cat.includes('pvc') || cat.includes('ceiling') || cat.includes('decorative')) return pvcMarbleCeilingImg;

@@ -1,317 +1,272 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from '../../components/SEOHelmet';
 import { useProducts } from '../../context/ProductContext';
-import { useCart } from '../../context/CartContext';
 import { MetaProLogo } from '../../components/MetaProLogo';
-import { METAPRO_BUSINESS_INFO } from '../../services/productService';
+import {
+  buildTelHref,
+  formatPhoneDisplay,
+  METAPRO_BUSINESS_INFO,
+  productService,
+} from '../../services/productService';
 import {
   ArrowLeft,
   MessageSquare,
-  ClipboardList,
+  Phone,
+  Mail,
+  MapPin,
   Instagram,
   Facebook,
   Youtube,
   Linkedin,
-  MapPin,
   ExternalLink,
+  Building2,
 } from 'lucide-react';
 
-const WHY_METAPRO_POINTS = [
-  {
-    index: '01',
-    title: 'Quality Materials',
-    description:
-      'Carefully selected wall panels, ceiling systems, and structural fasteners suited for interior finishing work.',
-  },
-  {
-    index: '02',
-    title: 'Reliable Supply',
-    description:
-      'Consistent batch finishes and clear stock communication for ongoing residential and commercial site schedules.',
-  },
-  {
-    index: '03',
-    title: 'Practical Solutions',
-    description:
-      'Surface materials and compatible installation hardware available under one roof for straightforward specification.',
-  },
-  {
-    index: '04',
-    title: 'Direct Support',
-    description:
-      'Send your material enquiry list directly on WhatsApp for quick clarification on dimensions, quantities, and pricing.',
-  },
-];
-
 export const AboutUs: React.FC = () => {
-  const { settings, whatsAppNumber } = useProducts();
-  const { cart, setIsCartDrawerOpen } = useCart();
+  const { settings, businesses } = useProducts();
   const location = useLocation();
-
-
-  const directWhatsAppUrl = `https://wa.me/${whatsAppNumber}?text=${encodeURIComponent(
-    `Hello ${settings.businessName}, I would like to discuss interior materials for my upcoming project.`
-  )}`;
-
-  const configuredSocials = [
-    settings.instagramUrl
-      ? { label: 'Instagram', url: settings.instagramUrl, icon: Instagram }
-      : null,
-    settings.facebookUrl
-      ? { label: 'Facebook', url: settings.facebookUrl, icon: Facebook }
-      : null,
-    settings.youtubeUrl
-      ? { label: 'YouTube', url: settings.youtubeUrl, icon: Youtube }
-      : null,
-    settings.linkedinUrl
-      ? { label: 'LinkedIn', url: settings.linkedinUrl, icon: Linkedin }
-      : null,
-  ].filter(Boolean) as { label: string; url: string; icon: React.FC<any> }[];
+  const isContactRoute = location.pathname === '/contact';
 
   return (
-    <div className="w-full bg-[#FAF9F6] text-[#141413] min-h-screen font-sans">
+    <div className="w-full bg-[#F4F5F7] text-gray-900 min-h-[75vh] pb-14">
       <Helmet
-        title={`About & Contact — ${settings.businessName || 'MetaPro Enterprises'}`}
+        title={
+          isContactRoute
+            ? 'Contact Us — MetaPro Enterprises & Kumar PVC'
+            : 'About Us — MetaPro Enterprises & Kumar PVC'
+        }
         description={settings.aboutText}
-        canonicalPath="/about"
+        canonicalPath={isContactRoute ? '/contact' : '/about'}
       />
-      {/* Top Breadcrumb */}
-      <div className="border-b border-stone-200/90 bg-white/70 py-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1360px] mx-auto flex items-center justify-between text-xs text-stone-500">
+
+      {/* Breadcrumb */}
+      <div className="border-b border-gray-200 bg-white py-3 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1200px] mx-auto flex items-center justify-between text-xs sm:text-sm text-gray-500">
           <Link
             to="/"
-            className="hover:text-stone-950 flex items-center gap-1.5 font-medium text-stone-700"
+            className="hover:text-[#08142C] inline-flex items-center gap-1.5 font-medium text-gray-700"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
-          <span>About {settings.businessName}</span>
+          <span>{isContactRoute ? 'Contact' : 'About'}</span>
         </div>
       </div>
 
-      {/* About MetaPro & Why MetaPro */}
-      <section className="py-16 sm:py-20 border-b border-stone-200/80 bg-[#F5F3EE]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <MetaProLogo
-                variant="stacked"
-                theme="light"
-                size="lg"
-                showCornerFrame
-                className="w-full max-w-md"
-              />
-            </div>
-            <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-stone-700 leading-relaxed">
-              <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-                About {settings.businessName}
-              </div>
-              <h1
-                className="text-3xl sm:text-4xl font-semibold text-stone-950 tracking-tight leading-tight"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              >
-                {settings.heroHeadline ||
-                  'Interior Materials & Practical Finishing Hardware.'}
-              </h1>
-              <p>{settings.aboutText}</p>
-              <div className="pt-2 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-stone-600">
-                <span>• Homes & Residential Interiors</span>
-                <span>• Offices & Workspaces</span>
-                <span>• Commercial Spaces</span>
-                <span>• Interior Renovation Projects</span>
-              </div>
-            </div>
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-8">
+        {/* Intro / About Section */}
+        <section className="bg-white rounded-xl border border-gray-200 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5">
+            <MetaProLogo
+              variant="stacked"
+              theme="light"
+              size="lg"
+              showCornerFrame
+              className="w-full max-w-sm"
+            />
           </div>
-
-          <div className="pt-10 border-t border-stone-300/80">
-            <div className="mb-8">
-              <div className="text-xs text-stone-500">Our Approach</div>
-              <h2
-                className="text-2xl sm:text-3xl font-semibold text-stone-950 mt-1"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              >
-                Why MetaPro
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {WHY_METAPRO_POINTS.map((point) => (
-                <div
-                  key={point.index}
-                  className="bg-white rounded-xl p-6 border border-stone-200/90 space-y-2.5"
-                >
-                  <span className="text-xs font-mono text-amber-800">
-                    {point.index}.
-                  </span>
-                  <h3 className="text-base font-semibold text-stone-950">
-                    {point.title}
-                  </h3>
-                  <p className="text-xs text-stone-600 leading-relaxed">
-                    {point.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+          <div className="lg:col-span-7 space-y-3">
+            <h1 className="text-[clamp(1.5rem,3vw,2.125rem)] font-bold text-[#08142C] leading-tight">
+              {isContactRoute
+                ? 'Contact Our Businesses'
+                : settings.heroHeadline || 'Materials That Shape Better Spaces.'}
+            </h1>
+            <p className="text-[15px] text-gray-700 leading-relaxed">
+              {settings.aboutText ||
+                'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation hardware for residential and commercial spaces.'}
+            </p>
+            <p className="text-sm text-gray-600">
+              Browse products from <strong>MetaPro Enterprises</strong> and{' '}
+              <strong>Kumar PVC</strong> and contact the respective business directly for availability and current quotations.
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Contact & Showroom Details */}
-      <section className="py-16 sm:py-20 bg-[#FAF9F6]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#141413] text-white rounded-2xl p-8 sm:p-12 border border-stone-800">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-[#EAB01E]">
-                  Direct Enquiry & Showroom Desk · {settings.businessName}
-                </div>
-                <h2
-                  className="text-3xl sm:text-4xl font-semibold text-white tracking-tight"
-                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+        {/* Separate Business Contact Cards */}
+        <section className="space-y-4">
+          <h2 className="text-[clamp(1.25rem,2.4vw,1.5rem)] font-bold text-[#08142C]">
+            Business Contact Details
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {businesses.map((biz) => {
+              const telHref = buildTelHref(biz.phone);
+              const waUrl = productService.generateBusinessWhatsAppUrl(
+                biz.whatsAppNumber,
+                `Hello ${biz.name}, I would like to enquire about your products.`
+              );
+              const socials = [
+                biz.instagramUrl ? { label: 'Instagram', url: biz.instagramUrl, icon: Instagram } : null,
+                biz.facebookUrl ? { label: 'Facebook', url: biz.facebookUrl, icon: Facebook } : null,
+                biz.youtubeUrl ? { label: 'YouTube', url: biz.youtubeUrl, icon: Youtube } : null,
+                biz.linkedinUrl ? { label: 'LinkedIn', url: biz.linkedinUrl, icon: Linkedin } : null,
+              ].filter(Boolean) as { label: string; url: string; icon: React.FC<{ className?: string }> }[];
+
+              const hasAnyContact = Boolean(
+                biz.phone || biz.whatsAppNumber || biz.email || biz.address || socials.length > 0
+              );
+
+              return (
+                <article
+                  key={biz.id}
+                  className="bg-white rounded-xl border border-gray-200 p-6 flex flex-col justify-between gap-5"
                 >
-                  Connect with {settings.businessName}
-                </h2>
-                <p className="text-sm text-stone-300 max-w-xl leading-relaxed">
-                  Reach out on WhatsApp, phone, or visit our showroom to check
-                  wall & ceiling panels, fasteners, anchor bolts, metal
-                  profiles, and material availability.
-                </p>
-
-                <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs text-stone-300 border-t border-stone-800">
-                  {settings.businessPhone && (
-                    <div>
-                      <span className="text-stone-500 block uppercase tracking-wider text-[10px] mb-1">
-                        Phone
-                      </span>
-                      <a
-                        href={`tel:${settings.businessPhone}`}
-                        className="font-mono text-sm text-white hover:text-[#EAB01E] transition-colors"
-                      >
-                        {settings.businessPhone}
-                      </a>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      {biz.logoUrl ? (
+                        <img
+                          src={biz.logoUrl}
+                          alt={biz.name}
+                          referrerPolicy="no-referrer"
+                          className="w-11 h-11 rounded-lg object-contain border border-gray-200 bg-white p-1"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 rounded-lg bg-[#08142C] text-[#EAB01E] flex items-center justify-center shrink-0">
+                          <Building2 className="w-5 h-5" />
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="text-lg font-bold text-[#08142C]">{biz.name}</h3>
+                        {biz.description && (
+                          <p className="text-xs sm:text-sm text-gray-600 line-clamp-2 mt-0.5">
+                            {biz.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  )}
 
-                  <div>
-                    <span className="text-stone-500 block uppercase tracking-wider text-[10px] mb-1">
-                      WhatsApp
-                    </span>
-                    <a
-                      href={directWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-sm text-white hover:text-[#EAB01E] transition-colors"
-                    >
-                      +{whatsAppNumber}
-                    </a>
+                    {hasAnyContact ? (
+                      <div className="space-y-3 text-sm text-gray-700 border-t border-gray-100 pt-4">
+                        {biz.phone && (
+                          <div className="flex items-start gap-2.5">
+                            <Phone className="w-4 h-4 text-[#08142C] shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-xs text-gray-500 block">Phone</span>
+                              <a
+                                href={telHref || '#'}
+                                className="font-medium text-gray-900 hover:underline tabular-nums"
+                              >
+                                {formatPhoneDisplay(biz.phone)}
+                              </a>
+                            </div>
+                          </div>
+                        )}
+
+                        {biz.whatsAppNumber && (
+                          <div className="flex items-start gap-2.5">
+                            <MessageSquare className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-xs text-gray-500 block">WhatsApp</span>
+                              <a
+                                href={waUrl || '#'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-gray-900 hover:underline tabular-nums"
+                              >
+                                {formatPhoneDisplay(biz.whatsAppNumber)}
+                              </a>
+                            </div>
+                          </div>
+                        )}
+
+                        {biz.email && (
+                          <div className="flex items-start gap-2.5">
+                            <Mail className="w-4 h-4 text-[#08142C] shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-xs text-gray-500 block">Email</span>
+                              <a
+                                href={`mailto:${biz.email}`}
+                                className="font-medium text-gray-900 hover:underline break-all"
+                              >
+                                {biz.email}
+                              </a>
+                            </div>
+                          </div>
+                        )}
+
+                        {biz.address && (
+                          <div className="flex items-start gap-2.5">
+                            <MapPin className="w-4 h-4 text-[#08142C] shrink-0 mt-0.5" />
+                            <div>
+                              <span className="text-xs text-gray-500 block">Address</span>
+                              <p className="text-gray-800 leading-relaxed">{biz.address}</p>
+                              {biz.id === 'metapro' && (
+                                <a
+                                  href={METAPRO_BUSINESS_INFO.googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#08142C] hover:underline mt-1"
+                                >
+                                  <span>Open on Google Maps</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {socials.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {socials.map((soc) => {
+                              const Icon = soc.icon;
+                              return (
+                                <a
+                                  key={soc.label}
+                                  href={soc.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700"
+                                >
+                                  <Icon className="w-3.5 h-3.5" />
+                                  <span>{soc.label}</span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="border-t border-gray-100 pt-4 text-sm text-gray-500">
+                        Contact details for {biz.name} have not been added yet. You can still browse its products and submit an enquiry from the Enquiry List.
+                      </div>
+                    )}
                   </div>
 
-                  {settings.businessEmail && (
-                    <div>
-                      <span className="text-stone-500 block uppercase tracking-wider text-[10px] mb-1">
-                        Email
-                      </span>
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    {waUrl && (
                       <a
-                        href={`mailto:${settings.businessEmail}`}
-                        className="text-sm text-white hover:text-[#EAB01E] transition-colors break-all"
-                      >
-                        {settings.businessEmail}
-                      </a>
-                    </div>
-                  )}
-
-                  <div>
-                    <span className="text-stone-500 block uppercase tracking-wider text-[10px] mb-1">
-                      Business
-                    </span>
-                    <span className="text-sm text-white font-medium">
-                      {settings.businessName}
-                    </span>
-                  </div>
-
-                  {settings.businessAddress && (
-                    <div className="sm:col-span-2">
-                      <span className="text-stone-500 block uppercase tracking-wider text-[10px] mb-1">
-                        Showroom & Office Address
-                      </span>
-                      <p className="text-sm text-white leading-relaxed">
-                        {settings.businessAddress}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 flex flex-col gap-3 justify-end lg:pt-6">
-                <a
-                  href={directWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3.5 px-6 rounded-lg bg-[#EAB01E] hover:bg-amber-400 text-stone-950 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Talk to MetaPro (+{whatsAppNumber})</span>
-                </a>
-                {settings.businessPhone && (
-                  <a
-                    href={`tel:${settings.businessPhone}`}
-                    className="w-full py-3 px-6 rounded-lg border border-stone-700 hover:border-stone-500 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span>Call: {settings.businessPhone}</span>
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsCartDrawerOpen(true)}
-                  className="w-full py-3 px-6 rounded-lg border border-stone-800 bg-stone-900 hover:border-stone-600 text-stone-200 font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <ClipboardList className="w-4 h-4 text-[#EAB01E]" />
-                  <span>Review Enquiry List ({cart.length})</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-10 pt-8 border-t border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              {configuredSocials.length > 0 ? (
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-stone-400">Follow Us:</span>
-                  {configuredSocials.map((soc) => {
-                    const Icon = soc.icon;
-                    return (
-                      <a
-                        key={soc.label}
-                        href={soc.url}
+                        href={waUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 hover:border-[#EAB01E] text-xs text-stone-200 hover:text-[#EAB01E] transition-colors"
+                        className="flex-1 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#1fba59] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{soc.label}</span>
+                        <MessageSquare className="w-4 h-4" />
+                        <span>WhatsApp</span>
                       </a>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-xs text-stone-400">
-                  Visit our Nagpur showroom or message us on WhatsApp for
-                  catalogue assistance.
-                </div>
-              )}
-
-              <a
-                href={METAPRO_BUSINESS_INFO.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#EAB01E] hover:underline"
-              >
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Open Showroom on Google Maps</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
+                    )}
+                    {telHref && (
+                      <a
+                        href={telHref}
+                        className="flex-1 min-h-[44px] px-4 py-2.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-sm font-semibold inline-flex items-center justify-center gap-2"
+                      >
+                        <Phone className="w-4 h-4" />
+                        <span>Call</span>
+                      </a>
+                    )}
+                    <Link
+                      to={`/products?business=${encodeURIComponent(biz.id)}`}
+                      className="flex-1 min-h-[44px] px-4 py-2.5 rounded-lg bg-[#08142C] hover:bg-[#0f2447] text-white text-sm font-semibold inline-flex items-center justify-center"
+                    >
+                      View Products
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 };

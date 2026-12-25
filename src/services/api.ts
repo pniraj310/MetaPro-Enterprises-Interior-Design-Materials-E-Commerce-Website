@@ -68,11 +68,8 @@ export function getAuthHeaders(): Record<string, string> {
 
   try {
     const adminToken = localStorage.getItem('metapro_admin_token');
-    const customerToken = localStorage.getItem('metapro_customer_token');
-    const token = adminToken || customerToken;
-
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    if (adminToken) {
+      headers['Authorization'] = `Bearer ${adminToken}`;
     }
   } catch {
     // Ignore storage errors in restricted contexts

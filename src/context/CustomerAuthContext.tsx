@@ -4,7 +4,7 @@ import { CustomerUser, CustomerAddress } from '../types/customer';
 interface CustomerAuthContextType {
   customerUser: CustomerUser | null;
   isCustomerLoggedIn: boolean;
-  loginCustomer: (emailOrPhone: string, password?: string) => boolean;
+  loginCustomer: (emailOrPhone: string, password?: string, rememberMe?: boolean) => boolean;
   registerCustomer: (data: {
     fullName: string;
     phone: string;
@@ -16,7 +16,6 @@ interface CustomerAuthContextType {
     state?: string;
     pincode?: string;
   }) => CustomerUser;
-  loginWithDemoAccount: () => void;
   logoutCustomer: () => void;
   updateProfile: (data: Partial<CustomerUser>) => void;
   addAddress: (addr: Omit<CustomerAddress, 'id'>) => void;
@@ -34,50 +33,24 @@ interface CustomerAuthContextType {
 
 const CUSTOMER_STORAGE_KEY = 'metapro_customer_user_v2';
 
-const DEMO_CONTRACTOR_USER: CustomerUser = {
-  id: 'cust_demo_88219',
-  fullName: 'Rajesh Sharma',
-  email: 'rajesh.sharma@sharmabuilders.in',
-  phone: '9876543210',
-  companyName: 'Sharma Interior & Drywall Contractors',
-  gstin: '07AAAAA0000A1Z5',
-  createdAt: new Date().toISOString(),
-  defaultAddressId: 'addr_1',
-  addresses: [
-    {
-      id: 'addr_1',
-      label: 'Main Construction Jobsite',
-      recipientName: 'Rajesh Sharma (Project Head)',
-      phone: '9876543210',
-      streetAddress: 'Plot 42, Sector 62, Commercial Tower B, Industrial Zone',
-      city: 'Noida',
-      state: 'Uttar Pradesh',
-      pincode: '201301',
-      isDefault: true
-    },
-    {
-      id: 'addr_2',
-      label: 'Central Warehouse / Office',
-      recipientName: 'Rajesh Sharma',
-      phone: '9876543210',
-      streetAddress: 'Shop 14, Building Materials Market, Mayapuri Phase 2',
-      city: 'New Delhi',
-      state: 'Delhi',
-      pincode: '110064',
-      isDefault: false
-    }
-  ]
-};
-
 const CustomerAuthContext = createContext<CustomerAuthContextType | undefined>(undefined);
 
 export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [customerUser, setCustomerUser] = useState<CustomerUser | null>(() => {
     try {
-      const saved = localStorage.getItem(CUSTOMER_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
+      const savedSession = sessionStorage.getItem(CUSTOMER_STORAGE_KEY);
+      if (savedSession) return JSON.parse(savedSession);
+      const savedLocal = localStorage.getItem(CUSTOMER_STORAGE_KEY);
+      return savedLocal ? JSON.parse(savedLocal) : null;
     } catch {
       return null;
+    }
+  });
+  const [persistSession, setPersistSession] = useState<boolean>(() => {
+    try {
+      return !sessionStorage.getItem(CUSTOMER_STORAGE_KEY);
+    } catch {
+      return true;
     }
   });
 
@@ -90,26 +63,33 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     try {
       if (customerUser) {
-        localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customerUser));
+        if (persistSession) {
+          localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customerUser));
+          sessionStorage.removeItem(CUSTOMER_STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customerUser));
+          localStorage.removeItem(CUSTOMER_STORAGE_KEY);
+        }
       } else {
         localStorage.removeItem(CUSTOMER_STORAGE_KEY);
+        sessionStorage.removeItem(CUSTOMER_STORAGE_KEY);
       }
     } catch (e) {
       console.error('Failed to sync customerUser to storage', e);
     }
-  }, [customerUser]);
+  }, [customerUser, persistSession]);
 
-  const loginCustomer = (emailOrPhone: string): boolean => {
+  const loginCustomer = (emailOrPhone: string, _password?: string, rememberMe = true): boolean => {
     const trimmed = emailOrPhone.trim();
     if (!trimmed) return false;
 
-    // If existing stored user exists and matches or demo user
+    setPersistSession(rememberMe);
+
+    // If existing stored user exists and matches
     if (customerUser && (customerUser.email === trimmed || customerUser.phone === trimmed)) {
-      // keep current
       return true;
     }
 
-    // Default fast login
     const newUser: CustomerUser = {
       id: `cust_${Date.now()}`,
       fullName: trimmed.includes('@') ? trimmed.split('@')[0] : 'MetaPro Buyer',
@@ -173,16 +153,14 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       createdAt: new Date().toISOString()
     };
 
+    setPersistSession(true);
     setCustomerUser(newUser);
     return newUser;
   };
 
-  const loginWithDemoAccount = () => {
-    setCustomerUser(DEMO_CONTRACTOR_USER);
-  };
-
   const logoutCustomer = () => {
     setCustomerUser(null);
+    setPersistSession(true);
   };
 
   const updateProfile = (data: Partial<CustomerUser>) => {
@@ -265,7 +243,6 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         isCustomerLoggedIn: !!customerUser,
         loginCustomer,
         registerCustomer,
-        loginWithDemoAccount,
         logoutCustomer,
         updateProfile,
         addAddress,

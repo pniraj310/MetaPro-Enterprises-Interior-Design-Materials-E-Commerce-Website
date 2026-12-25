@@ -75,8 +75,13 @@ export const AuthProvider: React.FC<{
         Authorization: `Bearer ${token}`,
       },
     })
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) {
+          logout();
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!data || data.valid === false) {
           logout();
         }
       })
@@ -105,13 +110,6 @@ export const AuthProvider: React.FC<{
         };
       }
 
-      // Debug information
-      // Password and token are intentionally NOT logged.
-      console.log('Admin login attempt:', {
-        username: cleanUsername,
-        usernameLength: cleanUsername.length,
-      });
-
       const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: {
@@ -123,16 +121,7 @@ export const AuthProvider: React.FC<{
         }),
       });
 
-      const data = await res.json();
-
-      // Debug response
-      // Do not log token/password.
-      console.log('Admin login response:', {
-        status: res.status,
-        success: res.ok,
-        username: data.username,
-        error: data.error,
-      });
+      const data = await res.json().catch(() => ({}));
 
       // Login failed
       if (!res.ok || !data.token) {

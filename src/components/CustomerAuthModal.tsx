@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useCart } from '../context/CartContext';
 import { usePincode } from '../context/PincodeContext';
 import { MetaProLogo } from './MetaProLogo';
-import { X, User, Phone, Mail, Building, MapPin, ArrowRight, ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
+import { X, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export const CustomerAuthModal: React.FC = () => {
   const {
@@ -12,8 +13,7 @@ export const CustomerAuthModal: React.FC = () => {
     authModalMessage,
     authRedirectTarget,
     loginCustomer,
-    registerCustomer,
-    loginWithDemoAccount
+    registerCustomer
   } = useCustomerAuth();
 
   const { setIsCheckoutOpen } = useCart();
@@ -77,11 +77,6 @@ export const CustomerAuthModal: React.FC = () => {
       state: 'Delhi',
       pincode: regPincode || currentPincode
     });
-    handleSuccessfulAuth();
-  };
-
-  const handleDemoSignIn = () => {
-    loginWithDemoAccount();
     handleSuccessfulAuth();
   };
 
@@ -168,15 +163,19 @@ export const CustomerAuthModal: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700">
                     Password
                   </label>
-                  <span className="text-[11px] text-[#007185] cursor-pointer hover:underline">
+                  <Link
+                    to="/forgot-password"
+                    onClick={closeAuthModal}
+                    className="text-[11px] text-[#007185] hover:underline"
+                  >
                     Forgot password?
-                  </span>
+                  </Link>
                 </div>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password (optional for demo)"
+                  placeholder="Enter your password"
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#DF9E26] focus:border-[#DF9E26]"
                 />
               </div>
@@ -187,24 +186,6 @@ export const CustomerAuthModal: React.FC = () => {
               >
                 <span>Continue to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <div className="relative my-4 text-center">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <span className="relative bg-white px-2 text-[11px] text-slate-400 font-semibold uppercase">
-                  Fast Testing Option
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleDemoSignIn}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>One-Click Login as Verified Contractor</span>
               </button>
             </form>
           ) : (

@@ -22,11 +22,17 @@ import {
   deleteCategoryFromDb,
   getBusinessSettingsFromDb,
   updateBusinessSettingsInDb,
+  getAllBusinessesFromDb,
+  updateBusinessInDb,
+  getSliderConfigFromDb,
+  updateSliderConfigInDb,
   authenticateAdminInDb,
   verifyAdminToken,
   createAdminToken,
   createEnquiryInDb,
   getAllEnquiriesFromDb,
+  updateEnquiryStatusInDb,
+  resolveBusinessMeta,
 } from './src/db/products.ts';
 
 dotenv.config();
@@ -187,17 +193,47 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
-  // Enable CORS for Vercel production frontend, custom domains, and local development
+  // Basic security headers
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  // Restricted CORS allowlist (never reflect arbitrary origins with credentials)
+  const extraOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const allowedOriginSet = new Set([
+    'https://metaproenterprises.in',
+    'https://www.metaproenterprises.in',
+    ...extraOrigins,
+  ]);
+  const isAllowedOrigin = (origin: string): boolean => {
+    const clean = origin.replace(/\/+$/, '');
+    if (allowedOriginSet.has(clean)) return true;
+    try {
+      const url = new URL(clean);
+      const host = url.hostname.toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1') return true;
+      if (host.endsWith('.run.app')) return true;
+      if (host.endsWith('.vercel.app') && host.includes('metapro')) return true;
+    } catch {
+      return false;
+    }
+    return false;
+  };
+
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin) {
+    if (origin && isAllowedOrigin(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Credentials', 'true');
-    } else {
-      res.setHeader('Access-Control-Allow-Origin', '*');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Razorpay-Signature, X-Razorpay-Event-Id');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
 
     if (req.method === 'OPTIONS') {
       res.sendStatus(204);
@@ -205,6 +241,40 @@ async function startServer() {
     }
     next();
   });
+
+  // Simple in-memory IP rate limiter for login and public enquiry submissions
+  const createRateLimiter = (windowMs: number, maxRequests: number, message: string) => {
+    const hits = new Map<string, number[]>();
+    return (req: Request, res: Response, next: express.NextFunction) => {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+        .split(',')[0]
+        .trim();
+      const now = Date.now();
+      const recent = (hits.get(ip) || []).filter((ts) => now - ts < windowMs);
+      if (recent.length >= maxRequests) {
+        res.status(429).json({ error: message });
+        return;
+      }
+      recent.push(now);
+      hits.set(ip, recent);
+      if (hits.size > 2000) {
+        for (const [k, v] of hits.entries()) {
+          if (v.every((ts) => now - ts >= windowMs)) hits.delete(k);
+        }
+      }
+      next();
+    };
+  };
+  const loginRateLimiter = createRateLimiter(
+    15 * 60 * 1000,
+    12,
+    'Too many login attempts. Please wait a few minutes and try again.'
+  );
+  const enquiryRateLimiter = createRateLimiter(
+    10 * 60 * 1000,
+    20,
+    'Too many enquiries submitted. Please wait a few minutes and try again.'
+  );
 
   // Capture rawBody for cryptographic webhook HMAC verification, allow high-res photo uploads
   app.use(
@@ -259,22 +329,29 @@ async function startServer() {
   // ADMIN AUTHENTICATION ENDPOINTS
   // =========================================================================
 
-  app.post('/api/auth/login', async (req: Request, res: Response) => {
+  app.post('/api/auth/login', loginRateLimiter, async (req: Request, res: Response) => {
     try {
-      const { username, password } = req.body;
-      if (!username || !password) {
+      const { username, password } = req.body || {};
+      if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
         res.status(400).json({ error: 'Username/email and password are required.' });
         return;
       }
       const authResult = await authenticateAdminInDb(username, password);
+      if (authResult && 'notConfigured' in authResult) {
+        res.status(503).json({
+          error:
+            'Password login is not configured yet. Please set ADMIN_INITIAL_PASSWORD on the server or sign in with Google.',
+        });
+        return;
+      }
       if (!authResult) {
         res.status(401).json({ error: 'Invalid username/email or password.' });
         return;
       }
       res.json(authResult);
-    } catch (error: any) {
+    } catch (error) {
       console.error('POST /api/auth/login error:', error);
-      res.status(500).json({ error: error.message || 'Authentication failed' });
+      res.status(500).json({ error: 'Authentication failed. Please try again.' });
     }
   });
 
@@ -508,36 +585,169 @@ async function startServer() {
     }
   });
 
-  app.post('/api/enquiries', async (req: Request, res: Response) => {
+  // =========================================================================
+  // DUAL BUSINESSES ENDPOINTS (MetaPro Enterprises & Kumar PVC)
+  // =========================================================================
+
+  app.get('/api/businesses', async (_req: Request, res: Response) => {
     try {
-      const { customerName, customerPhone, customerEmail, projectType, items, notes, userUid } = req.body;
-      if (!items || !Array.isArray(items) || items.length === 0) {
-        res.status(400).json({ error: 'At least one material item is required for an enquiry' });
-        return;
-      }
-      const created = await createEnquiryInDb({
-        userUid,
-        customerName: customerName || 'Showroom Visitor',
-        customerPhone: customerPhone || 'Via WhatsApp',
-        customerEmail,
-        projectType,
-        items,
-        notes,
-      });
-      res.status(201).json(created);
-    } catch (error: any) {
-      console.error('POST /api/enquiries error:', error);
-      res.status(500).json({ error: error.message || 'Failed to save enquiry' });
+      const list = await getAllBusinessesFromDb();
+      res.json(list);
+    } catch (error) {
+      console.error('GET /api/businesses error:', error);
+      res.status(500).json({ error: 'Failed to load business profiles.' });
     }
   });
 
-  app.get('/api/enquiries', requireAdmin, async (_req: Request, res: Response) => {
+  app.put('/api/businesses/:id', requireAdmin, async (req: Request, res: Response) => {
     try {
-      const list = await getAllEnquiriesFromDb();
+      const id = req.params.id;
+      if (id !== 'metapro' && id !== 'kumar-pvc') {
+        res.status(400).json({ error: 'Invalid business identifier.' });
+        return;
+      }
+      const updated = await updateBusinessInDb(id, req.body || {});
+      if (!updated) {
+        res.status(404).json({ error: 'Business profile not found.' });
+        return;
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error('PUT /api/businesses/:id error:', error);
+      res.status(500).json({ error: 'Failed to update business profile.' });
+    }
+  });
+
+  // =========================================================================
+  // HOMEPAGE FEATURED SLIDER CONFIGURATION ENDPOINTS
+  // =========================================================================
+
+  app.get('/api/slider', async (_req: Request, res: Response) => {
+    try {
+      const config = await getSliderConfigFromDb();
+      res.json(config);
+    } catch (error) {
+      console.error('GET /api/slider error:', error);
+      res.status(500).json({ error: 'Failed to load slider configuration.' });
+    }
+  });
+
+  app.put('/api/slider', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const updated = await updateSliderConfigInDb(req.body || {});
+      res.json(updated);
+    } catch (error) {
+      console.error('PUT /api/slider error:', error);
+      res.status(500).json({ error: 'Failed to save slider configuration.' });
+    }
+  });
+
+  // =========================================================================
+  // ENQUIRIES ENDPOINTS (Strict Business Routing + Owner Management)
+  // =========================================================================
+
+  app.post('/api/enquiries', enquiryRateLimiter, async (req: Request, res: Response) => {
+    try {
+      const { customerName, customerPhone, customerEmail, projectType, items, notes, businessId } =
+        req.body || {};
+
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        res.status(400).json({ error: 'At least one material item is required for an enquiry.' });
+        return;
+      }
+      if (items.length > 100) {
+        res.status(400).json({ error: 'Too many items in a single enquiry.' });
+        return;
+      }
+
+      const catalog = await getAllProductsFromDb();
+      const catalogMap = new Map(catalog.map((p: any) => [p.id, p]));
+
+      // Group items strictly by their verified owning business (never cross-route)
+      const groups = new Map<string, any[]>();
+      for (const rawItem of items) {
+        const pid = String(rawItem?.productId || '').trim();
+        const productMatch: any = catalogMap.get(pid);
+        const ownerMeta = productMatch
+          ? resolveBusinessMeta(productMatch.businessId)
+          : resolveBusinessMeta(businessId || rawItem?.businessId);
+
+        const cleanItem = {
+          productId: pid || 'unknown',
+          name: String(productMatch?.name || rawItem?.name || 'Product').slice(0, 200),
+          quantity: Math.min(100000, Math.max(1, Math.round(Number(rawItem?.quantity) || 1))),
+          unit: String(productMatch?.unit || rawItem?.unit || 'Unit').slice(0, 40),
+          sku: productMatch?.sku || (rawItem?.sku ? String(rawItem.sku).slice(0, 80) : undefined),
+          price: productMatch ? Number(productMatch.price) || 0 : Number(rawItem?.price) || 0,
+          businessId: ownerMeta.businessId,
+          businessName: ownerMeta.businessName,
+        };
+
+        const existingGroup = groups.get(ownerMeta.businessId) || [];
+        existingGroup.push(cleanItem);
+        groups.set(ownerMeta.businessId, existingGroup);
+      }
+
+      const createdRecords = [];
+      for (const [grpBusinessId, grpItems] of groups.entries()) {
+        const bMeta = resolveBusinessMeta(grpBusinessId);
+        const created = await createEnquiryInDb({
+          businessId: bMeta.businessId,
+          businessName: bMeta.businessName,
+          customerName: String(customerName || 'Showroom Visitor').trim().slice(0, 120),
+          customerPhone: String(customerPhone || 'Not provided').trim().slice(0, 60),
+          customerEmail: customerEmail ? String(customerEmail).trim().slice(0, 160) : undefined,
+          projectType: projectType ? String(projectType).trim().slice(0, 100) : undefined,
+          items: grpItems,
+          notes: notes ? String(notes).trim().slice(0, 2000) : undefined,
+        });
+        createdRecords.push(created);
+      }
+
+      res.status(201).json({
+        ...createdRecords[0],
+        enquiries: createdRecords,
+      });
+    } catch (error) {
+      console.error('POST /api/enquiries error:', error);
+      res.status(500).json({ error: 'Failed to submit enquiry. Please try again.' });
+    }
+  });
+
+  app.get('/api/enquiries', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+      const businessId = typeof req.query.businessId === 'string' ? req.query.businessId : undefined;
+      const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+      const list = await getAllEnquiriesFromDb({ search, businessId, status });
       res.json(list);
-    } catch (error: any) {
+    } catch (error) {
       console.error('GET /api/enquiries error:', error);
-      res.status(500).json({ error: error.message || 'Failed to fetch enquiries' });
+      res.status(500).json({ error: 'Failed to fetch enquiries.' });
+    }
+  });
+
+  app.patch('/api/enquiries/:id/status', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      const status = req.body?.status;
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: 'Invalid enquiry ID.' });
+        return;
+      }
+      if (status !== 'New' && status !== 'Contacted' && status !== 'Closed') {
+        res.status(400).json({ error: 'Status must be New, Contacted, or Closed.' });
+        return;
+      }
+      const updated = await updateEnquiryStatusInDb(id, status);
+      if (!updated) {
+        res.status(404).json({ error: 'Enquiry not found.' });
+        return;
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error('PATCH /api/enquiries/:id/status error:', error);
+      res.status(500).json({ error: 'Failed to update enquiry status.' });
     }
   });
 

@@ -3,14 +3,61 @@ import {
   ProductFormData,
   CartItem,
   CategoryItem,
+  BusinessId,
+  BusinessProfile,
   BusinessSettingsData,
   EnquiryRecord,
+  EnquiryStatus,
+  SliderConfig,
 } from '../types/product';
 import { MATERIAL_IMAGES, resolveMaterialImage } from '../assets/materialImages';
-import { getStoredAdminToken } from '../context/AuthContext';
 import { apiUrl, getAuthHeaders } from './api';
 
 export const DEFAULT_WHATSAPP_NUMBER = '917666323894';
+
+export const DEFAULT_BUSINESSES: BusinessProfile[] = [
+  {
+    id: 'metapro',
+    name: 'MetaPro Enterprises',
+    logoUrl: '',
+    phone: '7666323894',
+    whatsAppNumber: '917666323894',
+    email: 'pdheeraj351@gmail.com',
+    address:
+      'Pili Nadi, Sunday Market, Plot No. 02, Kamptee Road, Nagpur, Maharashtra 440026, India',
+    description:
+      'Interior materials, architectural wall and ceiling panels, and installation fasteners for residential and commercial spaces.',
+    instagramUrl: '',
+    facebookUrl: '',
+    youtubeUrl: '',
+    linkedinUrl: '',
+    active: true,
+  },
+  {
+    id: 'kumar-pvc',
+    name: 'Kumar PVC',
+    logoUrl: '',
+    phone: '',
+    whatsAppNumber: '',
+    email: '',
+    address: '',
+    description: '',
+    instagramUrl: '',
+    facebookUrl: '',
+    youtubeUrl: '',
+    linkedinUrl: '',
+    active: true,
+  },
+];
+
+export const DEFAULT_SLIDER_CONFIG: SliderConfig = {
+  id: 1,
+  enabled: true,
+  autoplay: true,
+  intervalMs: 4500,
+  productIds: [],
+  firstSlideProductId: null,
+};
 
 export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
   businessName: 'MetaPro Enterprises',
@@ -21,14 +68,35 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettingsData = {
     'Pili Nadi, Sunday Market, Plot No. 02, Kamptee Road, Nagpur, Maharashtra 440026, India',
   heroHeadline: 'Materials That Shape Better Spaces.',
   heroSubheadline:
-    'Explore interior materials, architectural wall & ceiling panels, and precision fixing hardware from MetaPro Enterprises.',
+    'Explore quality interior materials, wall panels, ceiling solutions and hardware for residential and commercial spaces.',
   aboutText:
-    'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for customers working on homes, offices, commercial spaces, and interior renovation projects.',
+    'MetaPro Enterprises supplies interior materials, architectural wall and ceiling panels, and installation fasteners for residential and commercial spaces.',
   instagramUrl: '',
   facebookUrl: '',
   youtubeUrl: '',
   linkedinUrl: '',
 };
+
+export function formatPhoneDisplay(raw?: string): string {
+  if (!raw) return '';
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits}`;
+  }
+  return raw.trim();
+}
+
+export function buildTelHref(raw?: string): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (digits.length < 7) return null;
+  if (digits.length === 10) return `tel:+91${digits}`;
+  return `tel:+${digits}`;
+}
 
 export const METAPRO_BUSINESS_INFO = {
   businessName: DEFAULT_BUSINESS_SETTINGS.businessName,
@@ -65,7 +133,7 @@ export const CATEGORIES = [
   'Installation Tools & Accessories',
 ];
 
-export const INITIAL_PRODUCTS: Product[] = [
+const RAW_INITIAL_PRODUCTS: Omit<Product, 'businessId' | 'businessName'>[] = [
   {
     id: 'mp-prod-001',
     slug: 'wpc-fluted-panel-natural-oak',
@@ -514,8 +582,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['GI Stud Framing', 'Panel Installation', 'False Ceilings'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg'],
     relatedProductIds: ['mp-prod-019', 'mp-prod-020'],
     featured: false,
     availability: 'Available',
@@ -539,8 +607,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['Gypsum Drywall', 'False Ceilings', 'Subframe Mounting'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__2__36bece9f.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM__2__36bece9f.jpeg'],
     relatedProductIds: ['mp-prod-018', 'mp-prod-020'],
     featured: false,
     availability: 'Available',
@@ -564,8 +632,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'box' },
     ],
     applications: ['Carpentry', 'Wood Furring', 'Cabinetry Installation'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.01_PM_1a785a8d.jpeg'],
     relatedProductIds: ['mp-prod-018', 'mp-prod-019'],
     featured: false,
     availability: 'Available',
@@ -589,8 +657,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Concrete Ceilings', 'Heavy Channel Anchoring', 'Columns'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg'],
     relatedProductIds: ['mp-prod-022', 'mp-prod-023'],
     featured: false,
     availability: 'Available',
@@ -614,8 +682,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Structural Framing', 'HVAC Supports', 'Ceiling Hangers'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM_58f4d702.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM_58f4d702.jpeg'],
     relatedProductIds: ['mp-prod-021', 'mp-prod-023'],
     featured: false,
     availability: 'Available',
@@ -639,8 +707,8 @@ export const INITIAL_PRODUCTS: Product[] = [
       { label: 'Unit', value: 'pack' },
     ],
     applications: ['Lightweight Fixtures', 'Fittings', 'Electrical Channels'],
-    image: MATERIAL_IMAGES.fastenersAnchors,
-    images: [MATERIAL_IMAGES.fastenersAnchors],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg',
+    images: ['/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.57_PM_5de0d84d.jpeg'],
     relatedProductIds: ['mp-prod-021', 'mp-prod-022'],
     featured: false,
     availability: 'Available',
@@ -649,23 +717,26 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'mp-prod-024',
     slug: 'panel-installation-adhesive',
-    name: 'Panel Installation Adhesive',
-    price: 180,
-    salePrice: 180,
+    name: 'Panel Installation Adhesive Gun & Sealant',
+    price: 340,
+    salePrice: 340,
     sku: 'MP-TL-ADH-24',
     stock: 200,
-    unit: 'tube',
+    unit: 'piece',
     category: 'Installation Tools & Accessories',
     description:
-      'Instant-grab hybrid polymer construction adhesive formulated for direct bonding of PVC marble and WPC panels without sagging.',
+      'Heavy-duty skeleton caulking gun applicator with instant-grab hybrid polymer construction adhesive for rapid panel bonding.',
     specifications: [
-      { label: 'Volume', value: '300 ml Cartridge' },
+      { label: 'Applicator Body', value: 'Reinforced Polymer Skeleton Frame' },
       { label: 'Bond Type', value: 'Zero-Sag Instant Grab' },
-      { label: 'Unit', value: 'tube' },
+      { label: 'Unit', value: 'piece' },
     ],
     applications: ['Wall Panel Bonding', 'Trim Fixing', 'Skirting'],
-    image: MATERIAL_IMAGES.adhesivesSealantsTools,
-    images: [MATERIAL_IMAGES.adhesivesSealantsTools],
+    image: '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg',
+    images: [
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.54.58_PM__1__b13e7ade.jpeg',
+      '/assets/aistudio/WhatsApp_Image_2026-09-23_at_7.55.00_PM_b53aa4f3.jpeg',
+    ],
     relatedProductIds: ['mp-prod-025', 'mp-prod-026'],
     featured: false,
     availability: 'Available',
@@ -723,6 +794,12 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
 ];
 
+export const INITIAL_PRODUCTS: Product[] = RAW_INITIAL_PRODUCTS.map((p) => ({
+  ...p,
+  businessId: 'metapro' as BusinessId,
+  businessName: 'MetaPro Enterprises',
+}));
+
 function getAdminHeaders(): HeadersInit {
   return getAuthHeaders();
 }
@@ -732,6 +809,9 @@ export function normalizeProductRow(row: any): Product {
   const rawImages =
     Array.isArray(row.images) && row.images.length > 0 ? row.images : [cleanMainImage];
   const cleanImages = rawImages.map((img: string) => resolveMaterialImage(img, row.category));
+  const businessId: BusinessId = row.businessId === 'kumar-pvc' ? 'kumar-pvc' : 'metapro';
+  const businessName =
+    row.businessName || (businessId === 'kumar-pvc' ? 'Kumar PVC' : 'MetaPro Enterprises');
 
   return {
     id: row.id,
@@ -745,7 +825,9 @@ export function normalizeProductRow(row: any): Product {
     description: row.description,
     category: row.category,
     categoryId: row.categoryId,
-    brand: row.brand || 'MetaPro',
+    businessId,
+    businessName,
+    brand: row.brand || businessName,
     price: Number(row.price) || 0,
     salePrice: row.salePrice !== undefined && row.salePrice !== null ? Number(row.salePrice) : undefined,
     sku: row.sku || undefined,
@@ -949,6 +1031,64 @@ export const productService = {
     return currentSettingsCache;
   },
 
+  // ============================================================================
+  // DUAL BUSINESSES API (MetaPro Enterprises & Kumar PVC)
+  // ============================================================================
+
+  async fetchBusinessesFromApi(): Promise<BusinessProfile[]> {
+    const res = await fetch(apiUrl('/api/businesses'));
+    if (!res.ok) return DEFAULT_BUSINESSES;
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return DEFAULT_BUSINESSES;
+    return data;
+  },
+
+  async updateBusinessInApi(
+    id: BusinessId,
+    data: Partial<BusinessProfile>
+  ): Promise<BusinessProfile> {
+    const res = await fetch(apiUrl(`/api/businesses/${encodeURIComponent(id)}`), {
+      method: 'PUT',
+      headers: getAdminHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to update business details');
+    }
+    return await res.json();
+  },
+
+  // ============================================================================
+  // HOMEPAGE SLIDER CONFIGURATION API
+  // ============================================================================
+
+  async fetchSliderConfigFromApi(): Promise<SliderConfig> {
+    const res = await fetch(apiUrl('/api/slider'));
+    if (!res.ok) return DEFAULT_SLIDER_CONFIG;
+    const data = await res.json();
+    return {
+      ...DEFAULT_SLIDER_CONFIG,
+      ...data,
+      productIds: Array.isArray(data?.productIds) ? data.productIds : [],
+    };
+  },
+
+  async updateSliderConfigInApi(
+    config: Partial<SliderConfig>
+  ): Promise<SliderConfig> {
+    const res = await fetch(apiUrl('/api/slider'), {
+      method: 'PUT',
+      headers: getAdminHeaders(),
+      body: JSON.stringify(config),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to save slider settings');
+    }
+    return await res.json();
+  },
+
   getWhatsAppNumber(): string {
     return currentSettingsCache.whatsAppNumber || DEFAULT_WHATSAPP_NUMBER;
   },
@@ -957,84 +1097,132 @@ export const productService = {
     currentSettingsCache.whatsAppNumber = number.replace(/[^0-9]/g, '');
   },
 
+  generateBusinessWhatsAppUrl(
+    whatsAppNumber: string | undefined,
+    message: string
+  ): string | null {
+    const digits = (whatsAppNumber || '').replace(/[^0-9]/g, '');
+    if (digits.length < 10) return null;
+    const normalized = digits.length === 10 ? `91${digits}` : digits;
+    return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+  },
+
   generateWhatsAppUrl(
     product: Product,
     quantity = 1,
     customPhone?: string
   ): string {
     const phone =
-      (customPhone && customPhone.replace(/[^0-9]/g, '')) ||
-      this.getWhatsAppNumber();
+      customPhone !== undefined
+        ? customPhone.replace(/[^0-9]/g, '')
+        : this.getWhatsAppNumber();
+    const digits = phone.length === 10 ? `91${phone}` : phone;
     const unitLabel = product.unit ? ` (${product.unit})` : '';
     const skuLabel = product.sku ? `\nSKU: ${product.sku}` : '';
-    const message = `Hello ${currentSettingsCache.businessName || 'MetaPro Enterprises'},\n\nI would like to enquire about the following material:\n\n• *${product.name}* × ${quantity}${unitLabel}\nCategory: ${product.category}${skuLabel}\nIndicative Price: ₹${product.price.toLocaleString('en-IN')}\n\nPlease share current availability, specification sheet, and quotation for my project.`;
-    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    const priceLabel =
+      product.price > 0
+        ? `\nIndicative Price: ₹${product.price.toLocaleString('en-IN')}`
+        : '';
+    const businessName = product.businessName || currentSettingsCache.businessName || 'MetaPro Enterprises';
+    const message = `Hello ${businessName},\n\nI would like to enquire about the following product:\n\n• ${product.name} × ${quantity}${unitLabel}\nCategory: ${product.category}${skuLabel}${priceLabel}\n\nPlease share current availability and the latest quotation.`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   },
 
   async saveEnquiryRecord(data: {
+    businessId?: BusinessId;
     customerName?: string;
     customerPhone?: string;
     customerEmail?: string;
     projectType?: string;
     notes?: string;
     items: CartItem[];
-  }): Promise<EnquiryRecord | null> {
-    try {
-      const payload = {
-        customerName: data.customerName,
-        customerPhone: data.customerPhone,
-        customerEmail: data.customerEmail,
-        projectType: data.projectType,
-        notes: data.notes,
-        items: data.items.map((it) => ({
-          productId: it.product.id,
-          name: it.product.name,
-          quantity: it.quantity,
-          unit: it.product.unit,
-          sku: it.product.sku,
-          price: it.product.price,
-        })),
-      };
-      const res = await fetch(apiUrl('/api/enquiries'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-    } catch (e) {
-      console.warn('Failed to save enquiry record via API:', e);
+  }): Promise<{ enquiry: EnquiryRecord; enquiries: EnquiryRecord[] }> {
+    const payload = {
+      businessId: data.businessId,
+      customerName: data.customerName,
+      customerPhone: data.customerPhone,
+      customerEmail: data.customerEmail,
+      projectType: data.projectType,
+      notes: data.notes,
+      items: data.items.map((it) => ({
+        productId: it.product.id,
+        name: it.product.name,
+        quantity: it.quantity,
+        unit: it.product.unit,
+        sku: it.product.sku,
+        price: it.product.price,
+        businessId: it.product.businessId,
+        businessName: it.product.businessName,
+      })),
+    };
+    const res = await fetch(apiUrl('/api/enquiries'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Could not submit your enquiry. Please try again.');
     }
-    return null;
+    const result = await res.json();
+    const list: EnquiryRecord[] = Array.isArray(result.enquiries) ? result.enquiries : [result];
+    return { enquiry: list[0], enquiries: list };
   },
 
-  async fetchEnquiriesFromApi(): Promise<EnquiryRecord[]> {
-    try {
-      const res = await fetch(apiUrl('/api/enquiries'), {
-        headers: getAdminHeaders(),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-    } catch (e) {
-      console.warn('Failed to fetch enquiries from API:', e);
+  async fetchEnquiriesFromApi(filters?: {
+    search?: string;
+    businessId?: string;
+    status?: string;
+  }): Promise<EnquiryRecord[]> {
+    const params = new URLSearchParams();
+    if (filters?.search) params.set('search', filters.search);
+    if (filters?.businessId && filters.businessId !== 'all') params.set('businessId', filters.businessId);
+    if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
+    const qs = params.toString();
+    const res = await fetch(apiUrl(`/api/enquiries${qs ? `?${qs}` : ''}`), {
+      headers: getAdminHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to load enquiries');
     }
-    return [];
+    return await res.json();
+  },
+
+  async updateEnquiryStatusInApi(
+    id: number,
+    status: EnquiryStatus
+  ): Promise<EnquiryRecord> {
+    const res = await fetch(apiUrl(`/api/enquiries/${id}/status`), {
+      method: 'PATCH',
+      headers: getAdminHeaders(),
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to update enquiry status');
+    }
+    return await res.json();
   },
 
   formatEnquiryListMessage(
     items: CartItem[],
     details?: {
+      businessName?: string;
+      referenceNumber?: string;
       customerName?: string;
       customerPhone?: string;
       projectType?: string;
       notes?: string;
     }
   ): string {
-    const bName = currentSettingsCache.businessName || 'MetaPro Enterprises';
+    const bName =
+      details?.businessName ||
+      items[0]?.product.businessName ||
+      currentSettingsCache.businessName ||
+      'MetaPro Enterprises';
     if (!items || items.length === 0) {
-      return `Hello ${bName},\n\nI would like to enquire about your interior materials and hardware solutions.`;
+      return `Hello ${bName},\n\nI would like to enquire about your products.`;
     }
 
     const lines = items.map((item, idx) => {
@@ -1043,46 +1231,44 @@ export const productService = {
       return `${idx + 1}. ${item.product.name}${skuStr} × ${item.quantity}${unitStr}`;
     });
 
-    const totalEstimate = items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0
-    );
-
     const contextLines: string[] = [];
+    if (details?.referenceNumber) {
+      contextLines.push(`Enquiry Ref: ${details.referenceNumber}`);
+    }
     if (details?.customerName?.trim()) {
       contextLines.push(`Name: ${details.customerName.trim()}`);
     }
     if (details?.customerPhone?.trim()) {
-      contextLines.push(`Phone: ${details.customerPhone.trim()}`);
+      contextLines.push(`Contact: ${details.customerPhone.trim()}`);
     }
     if (details?.projectType?.trim()) {
-      contextLines.push(`Application / Space: ${details.projectType.trim()}`);
+      contextLines.push(`Space / Project: ${details.projectType.trim()}`);
     }
     if (details?.notes?.trim()) {
-      contextLines.push(`Notes: ${details.notes.trim()}`);
+      contextLines.push(`Message: ${details.notes.trim()}`);
     }
 
     const contextBlock =
-      contextLines.length > 0 ? `\n\n*Project Details:*\n${contextLines.join('\n')}` : '';
+      contextLines.length > 0 ? `\n\n${contextLines.join('\n')}` : '';
 
-    return `Hello ${bName},\n\nI have prepared the following *Material Enquiry List* from your catalogue:\n\n${lines.join(
+    return `Hello ${bName},\n\nI have submitted an enquiry for the following products:\n\n${lines.join(
       '\n'
-    )}\n\nIndicative Catalogue Value: ₹${totalEstimate.toLocaleString(
-      'en-IN'
-    )}${contextBlock}\n\nPlease confirm availability and share your best project quotation.`;
+    )}${contextBlock}\n\nPlease confirm availability and share the latest quotation.`;
   },
 
   generateEnquiryListWhatsAppUrl(
     items: CartItem[],
     details?: {
+      businessName?: string;
+      referenceNumber?: string;
       customerName?: string;
       customerPhone?: string;
       projectType?: string;
       notes?: string;
-    }
-  ): string {
-    const phone = this.getWhatsAppNumber();
+    },
+    whatsAppNumber?: string
+  ): string | null {
     const message = this.formatEnquiryListMessage(items, details);
-    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    return this.generateBusinessWhatsAppUrl(whatsAppNumber, message);
   },
 };

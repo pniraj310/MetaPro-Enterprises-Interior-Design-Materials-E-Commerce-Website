@@ -31,6 +31,7 @@ export const ManageProducts: React.FC = () => {
   const {
     products,
     categories,
+    businesses,
     addProduct,
     updateProduct,
     deleteProduct,
@@ -56,6 +57,7 @@ export const ManageProducts: React.FC = () => {
     : null;
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedBusiness, setSelectedBusiness] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState<
     'all' | 'Available' | 'Out of Stock'
@@ -88,10 +90,10 @@ export const ManageProducts: React.FC = () => {
     try {
       if (isEditRoute && editingProduct) {
         await updateProduct(editingProduct.id, data);
-        showNotification(`Product "${data.name}" updated in PostgreSQL.`);
+        showNotification(`Product "${data.name}" updated.`);
       } else {
         await addProduct(data);
-        showNotification(`Product "${data.name}" created in PostgreSQL.`);
+        showNotification(`Product "${data.name}" added.`);
       }
       navigate('/admin/products');
     } catch (err: any) {
@@ -117,7 +119,7 @@ export const ManageProducts: React.FC = () => {
     try {
       const success = await deleteProduct(productToDelete.id);
       if (success) {
-        showNotification(`Product "${name}" deleted from PostgreSQL.`);
+        showNotification(`Product "${name}" deleted.`);
       } else {
         showNotification('Failed to delete product.', 'error');
       }
@@ -163,8 +165,13 @@ export const ManageProducts: React.FC = () => {
         searchTerm.trim() === '' ||
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (product.businessName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (product.sku &&
           product.sku.toLowerCase().includes(searchTerm.toLowerCase()));
+
+      const matchesBusiness =
+        selectedBusiness === 'all' ||
+        (product.businessId || 'metapro') === selectedBusiness;
 
       const matchesCategory =
         selectedCategory === 'All' || product.category === selectedCategory;
@@ -173,9 +180,14 @@ export const ManageProducts: React.FC = () => {
         selectedAvailability === 'all' ||
         product.availability === selectedAvailability;
 
-      return matchesSearch && matchesCategory && matchesAvailability;
+      return (
+        matchesSearch &&
+        matchesBusiness &&
+        matchesCategory &&
+        matchesAvailability
+      );
     });
-  }, [products, searchTerm, selectedCategory, selectedAvailability]);
+  }, [products, searchTerm, selectedBusiness, selectedCategory, selectedAvailability]);
 
   // Render Add / Edit Product Form View
   if (isAddRoute || isEditRoute) {
@@ -188,8 +200,8 @@ export const ManageProducts: React.FC = () => {
         }
         subtitle={
           isEditRoute
-            ? 'Modify product pricing, images, specifications, applications, or availability in PostgreSQL'
-            : 'Create a new product in the central PostgreSQL database for the customer website'
+            ? 'Edit product details, business, pricing, images, specifications, or availability'
+            : 'Add a new product for MetaPro Enterprises or Kumar PVC'
         }
         primaryAction={
           <Link
@@ -228,15 +240,15 @@ export const ManageProducts: React.FC = () => {
   // Render Main Products Table View (/admin/products)
   return (
     <AdminLayout
-      title="Product Management"
-      subtitle={`Showing ${filteredProducts.length} of ${products.length} products in PostgreSQL database`}
+      title="Products"
+      subtitle={`Showing ${filteredProducts.length} of ${products.length} products`}
       primaryAction={
         <Link
           to="/admin/products/add"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#08142C] hover:bg-stone-800 text-white text-xs font-semibold transition-colors"
         >
           <Plus className="w-4 h-4 text-[#EAB01E]" />
-          <span>+ Add Product</span>
+          <span>Add Product</span>
         </Link>
       }
     >
@@ -270,15 +282,30 @@ export const ManageProducts: React.FC = () => {
         {/* Search & Filter Controls */}
         <div className="bg-white rounded-xl p-5 border border-stone-200 shadow-2xs">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-6 relative">
+            <div className="sm:col-span-4 relative">
               <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-2.5" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by product name, SKU, or category..."
+                placeholder="Search by name, SKU, or category..."
                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-[#08142C]"
               />
+            </div>
+
+            <div className="sm:col-span-3">
+              <select
+                value={selectedBusiness}
+                onChange={(e) => setSelectedBusiness(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-700 bg-white focus:outline-none focus:border-[#08142C]"
+              >
+                <option value="all">Business: All</option>
+                {businesses.map((biz) => (
+                  <option key={biz.id} value={biz.id}>
+                    {biz.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="sm:col-span-3">
@@ -295,7 +322,7 @@ export const ManageProducts: React.FC = () => {
               </select>
             </div>
 
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-2">
               <select
                 value={selectedAvailability}
                 onChange={(e) =>
@@ -304,8 +331,8 @@ export const ManageProducts: React.FC = () => {
                 className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-700 bg-white focus:outline-none focus:border-[#08142C]"
               >
                 <option value="all">Status: All</option>
-                <option value="Available">Available Only</option>
-                <option value="Out of Stock">Out of Stock Only</option>
+                <option value="Available">Available</option>
+                <option value="Out of Stock">Out of Stock</option>
               </select>
             </div>
           </div>
@@ -318,6 +345,7 @@ export const ManageProducts: React.FC = () => {
               <thead>
                 <tr className="bg-stone-50 text-stone-500 text-[11px] font-semibold uppercase tracking-wider border-b border-stone-200">
                   <th className="py-3.5 px-5">Product</th>
+                  <th className="py-3.5 px-4">Business</th>
                   <th className="py-3.5 px-4">Category</th>
                   <th className="py-3.5 px-4">Price</th>
                   <th className="py-3.5 px-4">Unit</th>
@@ -356,6 +384,10 @@ export const ManageProducts: React.FC = () => {
                             </div>
                           </div>
                         </div>
+                      </td>
+
+                      <td className="py-4 px-4 text-xs font-medium text-stone-800 whitespace-nowrap">
+                        {product.businessName || 'MetaPro Enterprises'}
                       </td>
 
                       <td className="py-4 px-4 text-xs text-stone-700">
@@ -467,7 +499,7 @@ export const ManageProducts: React.FC = () => {
                 </h3>
                 <p className="text-xs text-stone-600 mt-1 leading-relaxed">
                   <strong>{productToDelete.name}</strong> will be permanently
-                  removed from the PostgreSQL database and customer website.
+                  removed from the catalogue and customer website.
                 </p>
               </div>
             </div>

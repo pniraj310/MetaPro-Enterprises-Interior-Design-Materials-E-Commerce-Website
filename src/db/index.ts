@@ -43,7 +43,7 @@ export const createPool = () => {
             ? parseInt(process.env.SQL_PORT, 10)
             : 5432,
           user: process.env.SQL_USER || 'postgres',
-          password: process.env.SQL_PASSWORD || '1234',
+          password: process.env.SQL_PASSWORD || '',
           database: process.env.SQL_DB_NAME || 'metapro_db',
           max: 10,
           connectionTimeoutMillis: 2000,

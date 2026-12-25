@@ -3,11 +3,16 @@ import {
   Product,
   ProductFormData,
   CategoryItem,
+  BusinessId,
+  BusinessProfile,
   BusinessSettingsData,
+  SliderConfig,
 } from '../types/product';
 import {
   productService,
+  DEFAULT_BUSINESSES,
   DEFAULT_BUSINESS_SETTINGS,
+  DEFAULT_SLIDER_CONFIG,
   INITIAL_PRODUCTS,
 } from '../services/productService';
 
@@ -15,10 +20,13 @@ interface ProductContextType {
   products: Product[];
   featuredProduct: Product | undefined;
   categories: CategoryItem[];
+  businesses: BusinessProfile[];
+  sliderConfig: SliderConfig;
   settings: BusinessSettingsData;
   isLoading: boolean;
   refreshData: () => Promise<void>;
   getProduct: (idOrSlug: string) => Product | undefined;
+  getBusinessById: (id?: string) => BusinessProfile;
   addProduct: (data: ProductFormData) => Promise<Product>;
   updateProduct: (id: string, data: Partial<ProductFormData>) => Promise<Product | null>;
   deleteProduct: (id: string) => Promise<boolean>;
@@ -37,6 +45,8 @@ interface ProductContextType {
     deactivated?: boolean;
     message: string;
   }>;
+  updateBusiness: (id: BusinessId, data: Partial<BusinessProfile>) => Promise<BusinessProfile>;
+  updateSliderConfig: (config: Partial<SliderConfig>) => Promise<SliderConfig>;
   updateSettings: (data: Partial<BusinessSettingsData>) => Promise<BusinessSettingsData>;
   whatsAppNumber: string;
   updateWhatsAppNumber: (num: string) => Promise<void>;
@@ -47,14 +57,18 @@ const ProductContext = createContext<ProductContextType | undefined>(undefined);
 export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessProfile[]>(DEFAULT_BUSINESSES);
+  const [sliderConfig, setSliderConfig] = useState<SliderConfig>(DEFAULT_SLIDER_CONFIG);
   const [settings, setSettings] = useState<BusinessSettingsData>(DEFAULT_BUSINESS_SETTINGS);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const refreshData = useCallback(async () => {
     try {
-      const [prodList, catList, settingsData] = await Promise.all([
+      const [prodList, catList, businessList, sliderData, settingsData] = await Promise.all([
         productService.fetchAllFromApi(),
         productService.fetchCategoriesFromApi().catch(() => []),
+        productService.fetchBusinessesFromApi().catch(() => DEFAULT_BUSINESSES),
+        productService.fetchSliderConfigFromApi().catch(() => DEFAULT_SLIDER_CONFIG),
         productService.fetchSettingsFromApi().catch(() => DEFAULT_BUSINESS_SETTINGS),
       ]);
       if (prodList.length > 0) {
@@ -63,9 +77,13 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (catList.length > 0) {
         setCategories(catList);
       }
+      if (businessList.length > 0) {
+        setBusinesses(businessList);
+      }
+      setSliderConfig(sliderData);
       setSettings(settingsData);
     } catch (err) {
-      console.warn('Error refreshing catalogue data from PostgreSQL API:', err);
+      console.warn('Error refreshing catalogue data:', err);
     } finally {
       setIsLoading(false);
     }
@@ -83,6 +101,13 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return products.find(
       (p) => p.id === idOrSlug || p.slug === idOrSlug
     );
+  };
+
+  const getBusinessById = (id?: string): BusinessProfile => {
+    const cleanId: BusinessId = id === 'kumar-pvc' ? 'kumar-pvc' : 'metapro';
+    const match = businesses.find((b) => b.id === cleanId);
+    if (match) return match;
+    return DEFAULT_BUSINESSES.find((b) => b.id === cleanId) || DEFAULT_BUSINESSES[0];
   };
 
   const addProduct = async (data: ProductFormData): Promise<Product> => {
@@ -156,6 +181,38 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return result;
   };
 
+  const updateBusiness = async (
+    id: BusinessId,
+    data: Partial<BusinessProfile>
+  ): Promise<BusinessProfile> => {
+    const updated = await productService.updateBusinessInApi(id, data);
+    setBusinesses((prev) => prev.map((b) => (b.id === id ? updated : b)));
+    if (id === 'metapro') {
+      setSettings((prev) => ({
+        ...prev,
+        businessName: updated.name || prev.businessName,
+        businessPhone: updated.phone,
+        whatsAppNumber: updated.whatsAppNumber,
+        businessEmail: updated.email,
+        businessAddress: updated.address,
+        instagramUrl: updated.instagramUrl,
+        facebookUrl: updated.facebookUrl,
+        youtubeUrl: updated.youtubeUrl,
+        linkedinUrl: updated.linkedinUrl,
+      }));
+    }
+    await refreshData();
+    return updated;
+  };
+
+  const updateSliderConfig = async (
+    config: Partial<SliderConfig>
+  ): Promise<SliderConfig> => {
+    const updated = await productService.updateSliderConfigInApi(config);
+    setSliderConfig(updated);
+    return updated;
+  };
+
   const updateSettings = async (
     data: Partial<BusinessSettingsData>
   ): Promise<BusinessSettingsData> => {
@@ -169,16 +226,21 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
     await updateSettings({ whatsAppNumber: clean });
   };
 
+  const metaproBusiness = getBusinessById('metapro');
+
   return (
     <ProductContext.Provider
       value={{
         products,
         featuredProduct,
         categories,
+        businesses,
+        sliderConfig,
         settings,
         isLoading,
         refreshData,
         getProduct,
+        getBusinessById,
         addProduct,
         updateProduct,
         deleteProduct,
@@ -188,8 +250,10 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
         addCategory,
         updateCategory,
         deleteCategory,
+        updateBusiness,
+        updateSliderConfig,
         updateSettings,
-        whatsAppNumber: settings.whatsAppNumber || '917666323894',
+        whatsAppNumber: metaproBusiness.whatsAppNumber || settings.whatsAppNumber || '917666323894',
         updateWhatsAppNumber,
       }}
     >

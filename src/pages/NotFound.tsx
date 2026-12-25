@@ -1,34 +1,38 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Construction, ArrowLeft, Home } from 'lucide-react';
+import { ArrowLeft, Home, Search } from 'lucide-react';
+import { SEOHelmet } from '../components/SEOHelmet';
 
 export const NotFound: React.FC = () => {
   return (
-    <div className="min-h-[75vh] flex flex-col items-center justify-center p-6 text-center bg-[#F8FAFC]">
-      <div className="w-16 h-16 rounded-2xl bg-orange-100 text-[#FF6B00] flex items-center justify-center mb-4 shadow-xs">
-        <Construction className="w-8 h-8" />
+    <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center bg-[#F4F5F7]">
+      <SEOHelmet
+        title="Page Not Found"
+        description="The page or product you requested could not be found."
+        noIndex={true}
+      />
+      <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 text-[#08142C] flex items-center justify-center mb-4">
+        <Search className="w-6 h-6" />
       </div>
-      <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B00] mb-1">
-        404 Page Not Found
-      </span>
-      <h1 className="text-3xl font-black text-[#0F172A] mb-2">
-        Looking for Construction Supplies?
+      <p className="text-xs font-semibold text-gray-500 mb-1 tabular-nums">404</p>
+      <h1 className="text-2xl sm:text-3xl font-bold text-[#08142C] mb-2">
+        Page not found
       </h1>
-      <p className="text-sm text-slate-500 max-w-md mb-6 leading-relaxed">
-        The page or product catalogue URL you requested does not exist or has been relocated.
+      <p className="text-sm text-gray-600 max-w-md mb-6 leading-relaxed">
+        The page or product you are looking for does not exist or may have been moved.
       </p>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row items-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#08142C] text-white text-sm font-medium hover:bg-slate-800 transition-colors"
         >
           <Home className="w-4 h-4" />
           <span>Go to Home</span>
         </Link>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold uppercase tracking-wider hover:bg-slate-50 transition-colors"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white border border-gray-300 text-gray-800 text-sm font-medium hover:bg-gray-50 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Browse Products</span>

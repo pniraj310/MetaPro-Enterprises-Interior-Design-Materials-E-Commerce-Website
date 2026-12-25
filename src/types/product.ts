@@ -16,6 +16,35 @@ export interface ProductReview {
   helpfulCount: number;
 }
 
+export type BusinessId = 'metapro' | 'kumar-pvc';
+
+export interface BusinessProfile {
+  id: BusinessId;
+  name: string;
+  logoUrl: string;
+  phone: string;
+  whatsAppNumber: string;
+  email: string;
+  address: string;
+  description: string;
+  instagramUrl: string;
+  facebookUrl: string;
+  youtubeUrl: string;
+  linkedinUrl: string;
+  active: boolean;
+  updatedAt?: string;
+}
+
+export interface SliderConfig {
+  id?: number;
+  enabled: boolean;
+  autoplay: boolean;
+  intervalMs: number;
+  productIds: string[];
+  firstSlideProductId?: string | null;
+  updatedAt?: string;
+}
+
 export interface Product {
   id: string;
   slug?: string;
@@ -25,6 +54,8 @@ export interface Product {
   originalPrice?: number;
   category: string;
   categoryId?: string;
+  businessId: BusinessId;
+  businessName: string;
   brand?: string;
   description: string;
   sku?: string;
@@ -88,16 +119,32 @@ export interface CartItem {
   notes?: string;
 }
 
+export type EnquiryStatus = 'New' | 'Contacted' | 'Closed';
+
+export interface EnquiryItemRecord {
+  productId: string;
+  name: string;
+  quantity: number;
+  unit?: string;
+  sku?: string;
+  price?: number;
+  businessId?: BusinessId;
+  businessName?: string;
+}
+
 export interface EnquiryRecord {
   id: number;
+  referenceNumber: string;
+  businessId: BusinessId;
+  businessName: string;
   userUid?: string;
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
   projectType?: string;
-  items: { productId: string; name: string; quantity: number; unit?: string; sku?: string; price?: number }[];
+  items: EnquiryItemRecord[];
   notes?: string;
-  status: string;
+  status: EnquiryStatus;
   createdAt: string;
 }
 

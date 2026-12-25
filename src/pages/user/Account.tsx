@@ -70,25 +70,33 @@ export const Account: React.FC = () => {
   if (!isCustomerLoggedIn || !customerUser) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-8 max-w-md w-full text-center space-y-5">
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 max-w-md w-full text-center space-y-5">
           <div className="flex justify-center">
-            <MetaProLogo variant="full" theme="light" size="lg" />
+            <MetaProLogo variant="full" theme="light" size="md" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-slate-900">Your Account</h2>
-            <p className="text-xs text-slate-600 mt-1">
-              Sign in to view your orders, jobsite delivery addresses, GST invoices, and track shipments.
+            <h2 className="text-xl font-black text-slate-900">Your MetaPro Account</h2>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Sign in to view your orders, jobsite delivery addresses, GST invoices, and track live material shipments.
             </p>
           </div>
-          <button
-            onClick={() => openAuthModal('account', 'Sign in to access your MetaPro Account dashboard.')}
-            className="w-full py-3 bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] text-[#0F1111] font-bold text-sm rounded-xl shadow-xs transition-colors"
-          >
-            Sign in to Your Account
-          </button>
+          <div className="space-y-2.5">
+            <Link
+              to="/login?redirect=/account"
+              className="w-full py-3 bg-[#FF9F00] hover:bg-[#F39000] border border-[#f09600] text-gray-950 font-bold text-sm rounded-xl shadow-xs transition-colors block text-center"
+            >
+              Sign In to Your Account
+            </Link>
+            <Link
+              to="/register"
+              className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs rounded-xl transition-colors block text-center"
+            >
+              Create New Contractor Account
+            </Link>
+          </div>
           <div className="pt-2">
-            <Link to="/products" className="text-xs text-[#007185] hover:underline font-semibold">
-              ← Continue browsing products
+            <Link to="/materials" className="text-xs text-[#2874F0] hover:underline font-semibold">
+              ← Continue browsing materials
             </Link>
           </div>
         </div>
@@ -201,40 +209,40 @@ export const Account: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 bg-white rounded-t-xl px-4 pt-2">
+      <div className="flex overflow-x-auto scrollbar-none whitespace-nowrap border-b border-slate-200 bg-white rounded-t-xl px-2 sm:px-4 pt-2">
         <button
           onClick={() => setActiveTab('orders')}
-          className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0 ${
             activeTab === 'orders'
-              ? 'border-[#DF9E26] text-[#0B1528]'
+              ? 'border-[#FF9F00] text-[#0B1528]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Package className="w-4 h-4" />
-          <span>Your Orders & Shipments ({userOrders.length})</span>
+          <Package className="w-4 h-4 shrink-0" />
+          <span>Orders & Shipments ({userOrders.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('addresses')}
-          className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0 ${
             activeTab === 'addresses'
-              ? 'border-[#DF9E26] text-[#0B1528]'
+              ? 'border-[#FF9F00] text-[#0B1528]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <MapPin className="w-4 h-4" />
-          <span>Delivery Locations & PIN Codes ({customerUser.addresses.length})</span>
+          <MapPin className="w-4 h-4 shrink-0" />
+          <span>Delivery Locations ({customerUser.addresses.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('profile')}
-          className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0 ${
             activeTab === 'profile'
-              ? 'border-[#DF9E26] text-[#0B1528]'
+              ? 'border-[#FF9F00] text-[#0B1528]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Building className="w-4 h-4" />
+          <Building className="w-4 h-4 shrink-0" />
           <span>Profile & GST Billing Info</span>
         </button>
       </div>

@@ -1,52 +1,58 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useProducts } from '../../context/ProductContext';
 import { AdminLayout } from '../../components/AdminLayout';
-import {
-  Check,
-  AlertTriangle,
-  Building2,
-  Globe,
-  MessageSquare,
-  Share2,
-  Star,
-} from 'lucide-react';
+import { BusinessId, BusinessProfile } from '../../types/product';
+import { Check, AlertTriangle, Building2, Globe } from 'lucide-react';
 
 export const AdminSettings: React.FC = () => {
-  const {
-    settings,
-    updateSettings,
-    products,
-    featuredProduct,
-    setFeaturedProduct,
-  } = useProducts();
+  const { settings, businesses, updateBusiness, updateSettings } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const activeTab =
-    searchParams.get('tab') === 'website' ? 'website' : 'business';
+  const tabParam = searchParams.get('tab');
+  const activeTab: 'metapro' | 'kumar-pvc' | 'website' =
+    tabParam === 'kumar-pvc'
+      ? 'kumar-pvc'
+      : tabParam === 'website'
+      ? 'website'
+      : 'metapro';
 
-  const [businessName, setBusinessName] = useState(settings.businessName);
-  const [whatsAppNumber, setWhatsAppNumber] = useState(settings.whatsAppNumber);
-  const [businessPhone, setBusinessPhone] = useState(settings.businessPhone);
-  const [businessEmail, setBusinessEmail] = useState(settings.businessEmail);
-  const [businessAddress, setBusinessAddress] = useState(
-    settings.businessAddress
-  );
+  const [bizDrafts, setBizDrafts] = useState<Record<BusinessId, BusinessProfile>>({
+    metapro: businesses.find((b) => b.id === 'metapro') || {
+      id: 'metapro',
+      name: 'MetaPro Enterprises',
+      logoUrl: '',
+      phone: '',
+      whatsAppNumber: '',
+      email: '',
+      address: '',
+      description: '',
+      instagramUrl: '',
+      facebookUrl: '',
+      youtubeUrl: '',
+      linkedinUrl: '',
+      active: true,
+    },
+    'kumar-pvc': businesses.find((b) => b.id === 'kumar-pvc') || {
+      id: 'kumar-pvc',
+      name: 'Kumar PVC',
+      logoUrl: '',
+      phone: '',
+      whatsAppNumber: '',
+      email: '',
+      address: '',
+      description: '',
+      instagramUrl: '',
+      facebookUrl: '',
+      youtubeUrl: '',
+      linkedinUrl: '',
+      active: true,
+    },
+  });
 
   const [heroHeadline, setHeroHeadline] = useState(settings.heroHeadline);
-  const [heroSubheadline, setHeroSubheadline] = useState(
-    settings.heroSubheadline
-  );
+  const [heroSubheadline, setHeroSubheadline] = useState(settings.heroSubheadline);
   const [aboutText, setAboutText] = useState(settings.aboutText);
-
-  const [instagramUrl, setInstagramUrl] = useState(settings.instagramUrl || '');
-  const [facebookUrl, setFacebookUrl] = useState(settings.facebookUrl || '');
-  const [youtubeUrl, setYoutubeUrl] = useState(settings.youtubeUrl || '');
-  const [linkedinUrl, setLinkedinUrl] = useState(settings.linkedinUrl || '');
-
-  const [selectedFeaturedId, setSelectedFeaturedId] = useState(
-    featuredProduct?.id || ''
-  );
 
   const [isSaving, setIsSaving] = useState(false);
   const [notification, setNotification] = useState<{
@@ -55,58 +61,71 @@ export const AdminSettings: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    setBusinessName(settings.businessName);
-    setWhatsAppNumber(settings.whatsAppNumber);
-    setBusinessPhone(settings.businessPhone);
-    setBusinessEmail(settings.businessEmail);
-    setBusinessAddress(settings.businessAddress);
+    setBizDrafts((prev) => ({
+      metapro: businesses.find((b) => b.id === 'metapro') || prev.metapro,
+      'kumar-pvc': businesses.find((b) => b.id === 'kumar-pvc') || prev['kumar-pvc'],
+    }));
+  }, [businesses]);
+
+  useEffect(() => {
     setHeroHeadline(settings.heroHeadline);
     setHeroSubheadline(settings.heroSubheadline);
     setAboutText(settings.aboutText);
-    setInstagramUrl(settings.instagramUrl || '');
-    setFacebookUrl(settings.facebookUrl || '');
-    setYoutubeUrl(settings.youtubeUrl || '');
-    setLinkedinUrl(settings.linkedinUrl || '');
   }, [settings]);
 
-  useEffect(() => {
-    if (featuredProduct?.id) {
-      setSelectedFeaturedId(featuredProduct.id);
-    }
-  }, [featuredProduct]);
+  const updateField = (
+    bizId: BusinessId,
+    field: keyof BusinessProfile,
+    value: string
+  ) => {
+    setBizDrafts((prev) => ({
+      ...prev,
+      [bizId]: { ...prev[bizId], [field]: value },
+    }));
+  };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSaveBusiness = async (e: React.FormEvent, bizId: BusinessId) => {
     e.preventDefault();
     setIsSaving(true);
     setNotification(null);
     try {
-      await updateSettings({
-        businessName: businessName.trim() || 'MetaPro Enterprises',
-        whatsAppNumber: whatsAppNumber.replace(/[^0-9]/g, '') || '917666323894',
-        businessPhone: businessPhone.trim(),
-        businessEmail: businessEmail.trim(),
-        businessAddress: businessAddress.trim(),
-        heroHeadline: heroHeadline.trim(),
-        heroSubheadline: heroSubheadline.trim(),
-        aboutText: aboutText.trim(),
-        instagramUrl: instagramUrl.trim(),
-        facebookUrl: facebookUrl.trim(),
-        youtubeUrl: youtubeUrl.trim(),
-        linkedinUrl: linkedinUrl.trim(),
+      const draft = bizDrafts[bizId];
+      await updateBusiness(bizId, {
+        name: draft.name.trim(),
+        logoUrl: (draft.logoUrl || '').trim(),
+        phone: (draft.phone || '').trim(),
+        whatsAppNumber: (draft.whatsAppNumber || '').replace(/[^0-9]/g, ''),
+        email: (draft.email || '').trim(),
+        address: (draft.address || '').trim(),
+        description: (draft.description || '').trim(),
+        instagramUrl: (draft.instagramUrl || '').trim(),
+        facebookUrl: (draft.facebookUrl || '').trim(),
+        youtubeUrl: (draft.youtubeUrl || '').trim(),
+        linkedinUrl: (draft.linkedinUrl || '').trim(),
       });
 
-      if (selectedFeaturedId && selectedFeaturedId !== featuredProduct?.id) {
-        await setFeaturedProduct(selectedFeaturedId);
+      // Keep legacy settings synced with MetaPro primary contact details
+      if (bizId === 'metapro') {
+        await updateSettings({
+          businessName: draft.name.trim() || 'MetaPro Enterprises',
+          businessPhone: (draft.phone || '').trim(),
+          whatsAppNumber: (draft.whatsAppNumber || '').replace(/[^0-9]/g, ''),
+          businessEmail: (draft.email || '').trim(),
+          businessAddress: (draft.address || '').trim(),
+          instagramUrl: (draft.instagramUrl || '').trim(),
+          facebookUrl: (draft.facebookUrl || '').trim(),
+          youtubeUrl: (draft.youtubeUrl || '').trim(),
+          linkedinUrl: (draft.linkedinUrl || '').trim(),
+        });
       }
 
       setNotification({
-        message:
-          'Settings saved to PostgreSQL. Customer website updated immediately.',
+        message: `${draft.name} details saved successfully.`,
         type: 'success',
       });
     } catch (err: any) {
       setNotification({
-        message: err?.message || 'Failed to save settings.',
+        message: err?.message || 'Failed to save business details.',
         type: 'error',
       });
     } finally {
@@ -114,317 +133,321 @@ export const AdminSettings: React.FC = () => {
     }
   };
 
+  const handleSaveWebsite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setNotification(null);
+    try {
+      await updateSettings({
+        heroHeadline: heroHeadline.trim(),
+        heroSubheadline: heroSubheadline.trim(),
+        aboutText: aboutText.trim(),
+      });
+      setNotification({
+        message: 'Website text saved successfully.',
+        type: 'success',
+      });
+    } catch (err: any) {
+      setNotification({
+        message: err?.message || 'Failed to save website settings.',
+        type: 'error',
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const renderBusinessForm = (bizId: BusinessId) => {
+    const draft = bizDrafts[bizId];
+    return (
+      <form onSubmit={(e) => handleSaveBusiness(e, bizId)} className="space-y-5">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 space-y-4">
+          <div className="border-b border-gray-100 pb-3">
+            <h2 className="text-sm font-bold text-gray-900">{draft.name} Profile</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Leave any contact field blank to hide it on the customer website.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Business Name
+              </label>
+              <input
+                type="text"
+                value={draft.name}
+                onChange={(e) => updateField(bizId, 'name', e.target.value)}
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Logo URL (Optional)
+              </label>
+              <input
+                type="text"
+                value={draft.logoUrl || ''}
+                onChange={(e) => updateField(bizId, 'logoUrl', e.target.value)}
+                placeholder="https://..."
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                value={draft.phone || ''}
+                onChange={(e) => updateField(bizId, 'phone', e.target.value)}
+                placeholder="Leave blank if not configured"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                WhatsApp Number (digits with country code)
+              </label>
+              <input
+                type="text"
+                value={draft.whatsAppNumber || ''}
+                onChange={(e) => updateField(bizId, 'whatsAppNumber', e.target.value)}
+                placeholder="e.g. 91XXXXXXXXXX"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm font-mono focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                value={draft.email || ''}
+                onChange={(e) => updateField(bizId, 'email', e.target.value)}
+                placeholder="business@example.com"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Address
+              </label>
+              <textarea
+                rows={2}
+                value={draft.address || ''}
+                onChange={(e) => updateField(bizId, 'address', e.target.value)}
+                placeholder="Shop / showroom address"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Short Description
+              </label>
+              <textarea
+                rows={2}
+                value={draft.description || ''}
+                onChange={(e) => updateField(bizId, 'description', e.target.value)}
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 space-y-4">
+          <h3 className="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3">
+            Social Media Links (Optional)
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Instagram URL
+              </label>
+              <input
+                type="url"
+                value={draft.instagramUrl || ''}
+                onChange={(e) => updateField(bizId, 'instagramUrl', e.target.value)}
+                placeholder="https://instagram.com/..."
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Facebook URL
+              </label>
+              <input
+                type="url"
+                value={draft.facebookUrl || ''}
+                onChange={(e) => updateField(bizId, 'facebookUrl', e.target.value)}
+                placeholder="https://facebook.com/..."
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                YouTube URL
+              </label>
+              <input
+                type="url"
+                value={draft.youtubeUrl || ''}
+                onChange={(e) => updateField(bizId, 'youtubeUrl', e.target.value)}
+                placeholder="https://youtube.com/..."
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                LinkedIn URL
+              </label>
+              <input
+                type="url"
+                value={draft.linkedinUrl || ''}
+                onChange={(e) => updateField(bizId, 'linkedinUrl', e.target.value)}
+                placeholder="https://linkedin.com/..."
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#08142C] hover:bg-[#0f2447] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+          >
+            <Check className="w-4 h-4 text-[#EAB01E]" />
+            <span>{isSaving ? 'Saving...' : `Save ${draft.name}`}</span>
+          </button>
+        </div>
+      </form>
+    );
+  };
+
   return (
     <AdminLayout
-      title={
-        activeTab === 'website' ? 'Website Settings' : 'Business Settings'
-      }
-      subtitle="Manage contact details, WhatsApp number, social media links, and homepage content without changing code"
+      title="Website Settings"
+      subtitle="Update contact details for MetaPro Enterprises and Kumar PVC separately, and edit homepage text"
     >
-      <div className="max-w-4xl space-y-6">
-        {/* Section Switcher Tabs */}
-        <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
+      <div className="max-w-4xl space-y-5">
+        {/* Tabs */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 pb-3">
           <button
             type="button"
-            onClick={() => setSearchParams({})}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'business'
+            onClick={() => setSearchParams({ tab: 'metapro' })}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer ${
+              activeTab === 'metapro'
                 ? 'bg-[#08142C] text-white'
-                : 'bg-white border border-stone-200 text-stone-600 hover:text-stone-950'
+                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
             }`}
           >
             <Building2 className="w-4 h-4 text-[#EAB01E]" />
-            <span>Business & Contact Settings</span>
+            <span>MetaPro Enterprises</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSearchParams({ tab: 'kumar-pvc' })}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer ${
+              activeTab === 'kumar-pvc'
+                ? 'bg-[#08142C] text-white'
+                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            <Building2 className="w-4 h-4 text-[#EAB01E]" />
+            <span>Kumar PVC</span>
           </button>
 
           <button
             type="button"
             onClick={() => setSearchParams({ tab: 'website' })}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer ${
               activeTab === 'website'
                 ? 'bg-[#08142C] text-white'
-                : 'bg-white border border-stone-200 text-stone-600 hover:text-stone-950'
+                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
             }`}
           >
             <Globe className="w-4 h-4 text-[#EAB01E]" />
-            <span>Website Content & Featured Product</span>
+            <span>Homepage & About Text</span>
           </button>
         </div>
 
         {notification && (
           <div
-            className={`p-4 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+            className={`p-4 rounded-xl border text-sm flex items-center gap-2 ${
               notification.type === 'success'
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                : 'bg-red-50 border-red-200 text-red-900'
+                : 'bg-red-50 border-red-200 text-red-700'
             }`}
           >
             {notification.type === 'success' ? (
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 shrink-0" />
             )}
             <span>{notification.message}</span>
           </div>
         )}
 
-        <form onSubmit={handleSave} className="space-y-6">
-          {activeTab === 'business' ? (
-            <>
-              {/* WhatsApp Configuration */}
-              <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
-                <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
-                  <MessageSquare className="w-4 h-4 text-emerald-600" />
-                  <h3 className="text-sm font-semibold text-stone-950">
-                    WhatsApp Enquiry Configuration
-                  </h3>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    WhatsApp Number (with Country Code, digits only)
-                  </label>
-                  <input
-                    type="text"
-                    value={whatsAppNumber}
-                    onChange={(e) => setWhatsAppNumber(e.target.value)}
-                    placeholder="917666323894"
-                    className="w-full max-w-md px-3.5 py-2 rounded-lg border border-stone-300 text-sm font-mono focus:outline-none focus:border-[#08142C]"
-                  />
-                  <p className="text-[11px] text-stone-500 mt-1">
-                    All customer material enquiries and "Talk to Us" buttons on
-                    the website send messages to this WhatsApp number.
-                  </p>
-                </div>
+        {activeTab === 'metapro' && renderBusinessForm('metapro')}
+        {activeTab === 'kumar-pvc' && renderBusinessForm('kumar-pvc')}
+        {activeTab === 'website' && (
+          <form onSubmit={handleSaveWebsite} className="space-y-5">
+            <div className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Homepage Heading
+                </label>
+                <input
+                  type="text"
+                  value={heroHeadline}
+                  onChange={(e) => setHeroHeadline(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+                />
               </div>
-
-              {/* Contact Details */}
-              <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
-                <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
-                  <Building2 className="w-4 h-4 text-stone-700" />
-                  <h3 className="text-sm font-semibold text-stone-950">
-                    Business Contact Information
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Business Name
-                    </label>
-                    <input
-                      type="text"
-                      value={businessName}
-                      onChange={(e) => setBusinessName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Business Phone
-                    </label>
-                    <input
-                      type="text"
-                      value={businessPhone}
-                      onChange={(e) => setBusinessPhone(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm font-mono focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Business Email
-                    </label>
-                    <input
-                      type="email"
-                      value={businessEmail}
-                      onChange={(e) => setBusinessEmail(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Showroom / Business Address
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={businessAddress}
-                      onChange={(e) => setBusinessAddress(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Homepage Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={heroSubheadline}
+                  onChange={(e) => setHeroSubheadline(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+                />
               </div>
-
-              {/* Social Media Accounts */}
-              <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
-                <div className="border-b border-stone-100 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Share2 className="w-4 h-4 text-amber-600" />
-                    <h3 className="text-sm font-semibold text-stone-950">
-                      Social Media Accounts
-                    </h3>
-                  </div>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Only social icons with a configured URL below will be
-                    displayed on the customer website. Leave blank to hide an
-                    icon.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Instagram URL
-                    </label>
-                    <input
-                      type="url"
-                      value={instagramUrl}
-                      onChange={(e) => setInstagramUrl(e.target.value)}
-                      placeholder="https://instagram.com/..."
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Facebook URL
-                    </label>
-                    <input
-                      type="url"
-                      value={facebookUrl}
-                      onChange={(e) => setFacebookUrl(e.target.value)}
-                      placeholder="https://facebook.com/..."
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      YouTube URL
-                    </label>
-                    <input
-                      type="url"
-                      value={youtubeUrl}
-                      onChange={(e) => setYoutubeUrl(e.target.value)}
-                      placeholder="https://youtube.com/..."
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      LinkedIn URL
-                    </label>
-                    <input
-                      type="url"
-                      value={linkedinUrl}
-                      onChange={(e) => setLinkedinUrl(e.target.value)}
-                      placeholder="https://linkedin.com/company/..."
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  About Description
+                </label>
+                <textarea
+                  rows={4}
+                  value={aboutText}
+                  onChange={(e) => setAboutText(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-[#08142C]"
+                />
               </div>
-            </>
-          ) : (
-            <>
-              {/* Homepage Featured Product Selection */}
-              <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
-                <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
-                  <Star className="w-4 h-4 text-[#EAB01E] fill-[#EAB01E]" />
-                  <h3 className="text-sm font-semibold text-stone-950">
-                    Primary Homepage Featured Product
-                  </h3>
-                </div>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Active Featured Product (Only one active at a time)
-                  </label>
-                  <select
-                    value={selectedFeaturedId}
-                    onChange={(e) => setSelectedFeaturedId(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:border-[#08142C]"
-                  >
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} — ₹{p.price.toLocaleString('en-IN')} /{' '}
-                        {p.unit || 'Unit'} ({p.availability})
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-stone-500 mt-1">
-                    Selecting a product here automatically sets the previous
-                    featured product to false and highlights the chosen product
-                    on the customer homepage.
-                  </p>
-                </div>
-              </div>
-
-              {/* Website Copy & Messaging */}
-              <div className="bg-white rounded-xl p-6 border border-stone-200 space-y-4">
-                <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
-                  <Globe className="w-4 h-4 text-stone-700" />
-                  <h3 className="text-sm font-semibold text-stone-950">
-                    Customer Website Headlines & About Text
-                  </h3>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Homepage Headline
-                    </label>
-                    <input
-                      type="text"
-                      value={heroHeadline}
-                      onChange={(e) => setHeroHeadline(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Homepage Subheadline
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={heroSubheadline}
-                      onChange={(e) => setHeroSubheadline(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      About MetaPro Enterprises Description
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={aboutText}
-                      onChange={(e) => setAboutText(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#08142C]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#08142C] hover:bg-stone-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <Check className="w-4 h-4 text-[#EAB01E]" />
-              <span>{isSaving ? 'Saving Settings...' : 'Save Settings'}</span>
-            </button>
-          </div>
-        </form>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#08142C] hover:bg-[#0f2447] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <Check className="w-4 h-4 text-[#EAB01E]" />
+                <span>{isSaving ? 'Saving...' : 'Save Website Text'}</span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </AdminLayout>
   );

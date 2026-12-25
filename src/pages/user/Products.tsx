@@ -2,31 +2,26 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from '../../components/SEOHelmet';
 import { useProducts } from '../../context/ProductContext';
-import { useCart } from '../../context/CartContext';
 import { ProductCard } from '../../components/ProductCard';
 import { CATEGORIES } from '../../services/productService';
-import {
-  Search,
-  RotateCcw,
-  ClipboardList,
-  PackageX,
-  ChevronRight,
-  Filter,
-  CheckCircle2,
-  ArrowUpDown,
-} from 'lucide-react';
+import { Search, PackageX, ChevronRight, X } from 'lucide-react';
 
 export const Products: React.FC = () => {
-  const { products, categories } = useProducts();
-  const { cart, totalItems, setIsCartDrawerOpen } = useCart();
+  const { products, categories, businesses } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const { category: routeCategoryParam } = useParams<{ category?: string }>();
   const navigate = useNavigate();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedBusiness, setSelectedBusiness] = useState<'all' | 'metapro' | 'kumar-pvc'>('all');
   const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'available_only'>('all');
   const [sortBy, setSortBy] = useState<'featured' | 'price_low' | 'price_high' | 'name'>('featured');
+
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.active !== false),
+    [products]
+  );
 
   const categoryTabs = useMemo(() => {
     const activeCats = categories.filter((c) => c.active !== false);
@@ -55,8 +50,15 @@ export const Products: React.FC = () => {
     }
 
     const searchParam = searchParams.get('search');
-    if (searchParam) {
+    if (searchParam !== null) {
       setSearchTerm(searchParam);
+    }
+
+    const bParam = searchParams.get('business');
+    if (bParam === 'metapro' || bParam === 'kumar-pvc') {
+      setSelectedBusiness(bParam);
+    } else {
+      setSelectedBusiness('all');
     }
   }, [routeCategoryParam, searchParams, categories]);
 
@@ -64,9 +66,9 @@ export const Products: React.FC = () => {
     setSelectedCategory(cat);
     if (routeCategoryParam) {
       if (cat === 'All') {
-        navigate('/materials');
+        navigate('/products');
       } else {
-        navigate(`/materials/${encodeURIComponent(cat)}`);
+        navigate(`/products?category=${encodeURIComponent(cat)}`);
       }
       return;
     }
@@ -79,44 +81,60 @@ export const Products: React.FC = () => {
     setSearchParams(newParams);
   };
 
+  const handleBusinessSelect = (bId: 'all' | 'metapro' | 'kumar-pvc') => {
+    setSelectedBusiness(bId);
+    const newParams = new URLSearchParams(searchParams);
+    if (bId === 'all') {
+      newParams.delete('business');
+    } else {
+      newParams.set('business', bId);
+    }
+    setSearchParams(newParams);
+  };
+
   const handleClearFilters = () => {
     setSearchTerm('');
     setSelectedCategory('All');
+    setSelectedBusiness('all');
     setAvailabilityFilter('all');
     setSortBy('featured');
     if (routeCategoryParam) {
-      navigate('/materials');
+      navigate('/products');
     } else {
       setSearchParams({});
     }
   };
 
+  const hasActiveFilters =
+    searchTerm.trim().length > 0 ||
+    selectedCategory !== 'All' ||
+    selectedBusiness !== 'all' ||
+    availabilityFilter !== 'all';
+
   const filteredProducts = useMemo(() => {
-    let list = products.filter((product) => {
+    let list = activeProducts.filter((product) => {
       const query = searchTerm.trim().toLowerCase();
       const matchesSearch =
         query === '' ||
         product.name.toLowerCase().includes(query) ||
         product.description.toLowerCase().includes(query) ||
         product.category.toLowerCase().includes(query) ||
-        (product.sku && product.sku.toLowerCase().includes(query)) ||
-        product.specifications?.some(
-          (s) =>
-            s.label.toLowerCase().includes(query) ||
-            s.value.toLowerCase().includes(query)
-        );
+        product.businessName.toLowerCase().includes(query) ||
+        (product.sku && product.sku.toLowerCase().includes(query));
 
       const matchesCategory =
         selectedCategory === 'All' ||
         product.category.toLowerCase() === selectedCategory.toLowerCase();
 
+      const matchesBusiness =
+        selectedBusiness === 'all' || product.businessId === selectedBusiness;
+
       const matchesAvailability =
         availabilityFilter === 'all' || product.availability === 'Available';
 
-      return matchesSearch && matchesCategory && matchesAvailability;
+      return matchesSearch && matchesCategory && matchesBusiness && matchesAvailability;
     });
 
-    // Sorting (Amazon/Flipkart style)
     if (sortBy === 'price_low') {
       list = [...list].sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price_high') {
@@ -126,241 +144,207 @@ export const Products: React.FC = () => {
     }
 
     return list;
-  }, [products, searchTerm, selectedCategory, availabilityFilter, sortBy]);
+  }, [activeProducts, searchTerm, selectedCategory, selectedBusiness, availabilityFilter, sortBy]);
 
   const activeCategoryObj = categories.find(
     (c) => c.name.toLowerCase() === selectedCategory.toLowerCase()
   );
   const catalogueSeoTitle =
     selectedCategory === 'All'
-      ? 'Interior Materials, Wall Panels & Fasteners Catalogue'
-      : `${selectedCategory} — Architectural Materials & Hardware`;
+      ? 'Products Catalogue | MetaPro Enterprises & Kumar PVC'
+      : `${selectedCategory} | MetaPro Enterprises & Kumar PVC`;
   const catalogueSeoDescription =
     activeCategoryObj?.description ||
     `Explore ${
       selectedCategory === 'All'
-        ? 'fluted wall panels, WPC louvers, PVC marble sheets, acoustic ceiling tiles, metal trims, and fasteners'
+        ? 'interior wall panels, fluted panels, WPC panels, ceiling solutions, and hardware'
         : selectedCategory
-    } from MetaPro Enterprises. Add items to your Enquiry List for a fast WhatsApp quotation.`;
+    } from MetaPro Enterprises and Kumar PVC.`;
 
   return (
-    <div className="w-full bg-[#F1F3F6] min-h-screen font-sans pb-16">
+    <div className="w-full bg-[#F4F5F7] min-h-screen font-sans pb-12">
       <Helmet
         title={catalogueSeoTitle}
         description={catalogueSeoDescription}
-        canonicalPath={
-          selectedCategory === 'All'
-            ? '/materials'
-            : `/materials/${encodeURIComponent(selectedCategory)}`
-        }
+        canonicalPath="/products"
       />
 
-      {/* Top Breadcrumb Bar */}
-      <div className="border-b border-gray-200 bg-white py-2.5 px-4 sm:px-6 lg:px-8 mb-4">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 text-xs text-gray-500">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 flex-wrap">
-            <Link to="/" className="hover:text-[#2874F0] text-gray-600 transition-colors">
+      {/* Breadcrumb */}
+      <div className="border-b border-gray-200 bg-white py-2.5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4 text-xs text-gray-500">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 truncate">
+            <Link to="/" className="hover:text-[#08142C] text-gray-600 transition-colors shrink-0">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            <span className="text-gray-900 font-semibold">
-              {selectedCategory === 'All' ? 'All Materials' : selectedCategory}
+            <span className="text-gray-900 font-semibold truncate">
+              {selectedCategory === 'All' ? 'Products' : selectedCategory}
             </span>
           </nav>
 
-          <span className="text-gray-500 font-medium hidden sm:inline">
-            Showing {filteredProducts.length} of {products.length} materials
+          <span className="text-gray-500 font-medium tabular-nums shrink-0">
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
           </span>
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT SIDEBAR: FILTERS (Flipkart / Amazon Style) */}
-          <aside className="lg:col-span-3 bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-xs space-y-5 lg:sticky lg:top-24">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-              <div className="flex items-center gap-2 font-bold text-gray-900 text-sm">
-                <Filter className="w-4 h-4 text-[#2874F0]" />
-                <span>Filters</span>
-              </div>
-              {(selectedCategory !== 'All' || searchTerm || availabilityFilter !== 'all') && (
-                <button
-                  type="button"
-                  onClick={handleClearFilters}
-                  className="text-xs font-semibold text-[#2874F0] hover:underline cursor-pointer"
-                >
-                  Clear All
-                </button>
-              )}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 space-y-5">
+        {/* Heading + Single Search Bar + Business Filter */}
+        <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#08142C] tracking-tight">
+                {selectedCategory === 'All' ? 'Products' : selectedCategory}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                {filteredProducts.length}{' '}
+                {filteredProducts.length === 1 ? 'product' : 'products'} shown · Prices shown are indicative
+              </p>
             </div>
 
-            {/* Search in catalogue */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700 block">Search Materials</label>
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+              <div className="relative flex items-center bg-gray-50 rounded-lg border border-gray-300 focus-within:border-[#08142C] focus-within:bg-white overflow-hidden sm:w-72">
+                <Search className="w-4 h-4 text-gray-400 ml-3 shrink-0" />
                 <input
-                  type="text"
+                  type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Filter name, finish, SKU..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-[#2874F0]"
+                  placeholder="Search products or SKU..."
+                  aria-label="Search products"
+                  className="w-full px-2.5 py-2.5 text-sm text-gray-900 bg-transparent focus:outline-none"
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="p-2 text-gray-400 hover:text-gray-700 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                aria-label="Sort products"
+                className="px-3 min-h-[42px] rounded-lg border border-gray-300 bg-white text-sm text-gray-800 focus:outline-none focus:border-[#08142C] cursor-pointer"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="price_low">Price: Low to High</option>
+                <option value="price_high">Price: High to Low</option>
+                <option value="name">Name: A to Z</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Business Filter & Availability */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+              <button
+                type="button"
+                onClick={() => handleBusinessSelect('all')}
+                className={`px-3.5 min-h-[36px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedBusiness === 'all'
+                    ? 'bg-[#08142C] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                All Businesses
+              </button>
+              {businesses
+                .filter((b) => b.active !== false)
+                .map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => handleBusinessSelect(b.id)}
+                    className={`px-3.5 min-h-[36px] rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      selectedBusiness === b.id
+                        ? 'bg-[#08142C] text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {b.name}
+                  </button>
+                ))}
             </div>
 
-            {/* Categories filter */}
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-gray-900 uppercase tracking-wider block">
-                Categories
-              </span>
-              <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
-                {categoryTabs.map((cat) => {
-                  const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
-                  const count =
-                    cat === 'All'
-                      ? products.length
-                      : products.filter(
-                          (p) => p.category.toLowerCase() === cat.toLowerCase()
-                        ).length;
-
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => handleCategorySelect(cat)}
-                      className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                        isSelected
-                          ? 'bg-blue-50 text-[#2874F0] font-bold border border-blue-200'
-                          : 'text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      <span className="truncate pr-2">{cat}</span>
-                      <span className="text-[10px] text-gray-400 tabular-nums">({count})</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Availability Filter */}
-            <div className="pt-3 border-t border-gray-100 space-y-2">
-              <span className="text-xs font-bold text-gray-900 uppercase tracking-wider block">
-                Availability
-              </span>
-              <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 text-xs sm:text-sm text-gray-700 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={availabilityFilter === 'available_only'}
                   onChange={(e) =>
                     setAvailabilityFilter(e.target.checked ? 'available_only' : 'all')
                   }
-                  className="rounded border-gray-300 text-[#2874F0] focus:ring-[#2874F0]"
+                  className="rounded border-gray-300 text-[#08142C] focus:ring-[#08142C]"
                 />
-                <span>In Stock Only</span>
+                <span>Available only</span>
               </label>
-            </div>
 
-            {/* Quick Enquiry Drawer Link */}
-            <div className="pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setIsCartDrawerOpen(true)}
-                className="w-full py-2 px-3 rounded bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-800 flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-1.5">
-                  <ClipboardList className="w-3.5 h-3.5 text-[#FF9F00]" />
-                  <span>Enquiry List</span>
-                </div>
-                <span className="font-bold text-gray-900">{cart.length} items</span>
-              </button>
-            </div>
-          </aside>
-
-          {/* RIGHT COLUMN: MAIN CATALOGUE & PRODUCT GRID */}
-          <main className="lg:col-span-9 space-y-4">
-            {/* Top Sort & Header Bar (Flipkart Style) */}
-            <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900">
-                  {selectedCategory === 'All' ? 'All Interior Materials & Hardware' : selectedCategory}
-                </h1>
-                <p className="text-xs text-gray-500">
-                  Showing {filteredProducts.length} materials · Indicative trade rates
-                </p>
-              </div>
-
-              {/* Flipkart-Style Sort Tabs */}
-              <div className="flex items-center gap-1.5 text-xs self-start sm:self-auto overflow-x-auto pb-1 sm:pb-0">
-                <span className="text-gray-500 font-semibold pr-1 shrink-0 flex items-center gap-1">
-                  <ArrowUpDown className="w-3 h-3" />
-                  <span>Sort by:</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSortBy('featured')}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer shrink-0 ${
-                    sortBy === 'featured'
-                      ? 'bg-[#2874F0] text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                  }`}
-                >
-                  Popularity
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSortBy('price_low')}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer shrink-0 ${
-                    sortBy === 'price_low'
-                      ? 'bg-[#2874F0] text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                  }`}
-                >
-                  Price: Low to High
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSortBy('price_high')}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer shrink-0 ${
-                    sortBy === 'price_high'
-                      ? 'bg-[#2874F0] text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                  }`}
-                >
-                  Price: High to Low
-                </button>
-              </div>
-            </div>
-
-            {/* Product Grid */}
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white rounded-xl p-12 text-center border border-gray-200 max-w-lg mx-auto my-8 space-y-4 shadow-xs">
-                <PackageX className="w-12 h-12 text-gray-300 mx-auto" />
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-gray-900">
-                    No matching materials found
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Try adjusting your search keywords or switching category filters.
-                  </p>
-                </div>
+              {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="px-5 py-2.5 rounded-md bg-[#FF9F00] text-gray-950 font-bold text-xs shadow-xs hover:bg-[#F39000] cursor-pointer"
+                  className="text-xs sm:text-sm font-semibold text-[#08142C] hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  Show All Materials
+                  Clear Filters
                 </button>
-              </div>
-            )}
-          </main>
+              )}
+            </div>
+          </div>
+
+          {/* Category Filters */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+            {categoryTabs.map((cat) => {
+              const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleCategorySelect(cat)}
+                  className={`px-3.5 min-h-[36px] rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#EAB01E]/20 border-[#EAB01E] text-[#08142C] font-semibold'
+                      : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Product Grid */}
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl p-10 text-center border border-gray-200 max-w-md mx-auto my-8 space-y-4">
+            <PackageX className="w-10 h-10 text-gray-300 mx-auto" />
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-gray-900">
+                No products match your filters
+              </h2>
+              <p className="text-sm text-gray-500">
+                Try another search term, switch business filter, or clear all filters to browse everything.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#08142C] text-white font-semibold text-sm hover:bg-slate-800 cursor-pointer"
+            >
+              Clear Filters
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
